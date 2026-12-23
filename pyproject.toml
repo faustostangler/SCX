@@ -1,0 +1,103 @@
+[project]
+name = "scx"
+version = "0.1.0"
+description = "Summa Chrestorum X — Domain-agnostic engine for deep technical treatises (Summas)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+]
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.3",
+    "mutmut>=3.2.0",
+    "mypy>=1.14.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.25.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.9.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scx"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+exclude = ["sandbox", "mutants", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF", "PT"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+explicit_package_bases = true
+warn_unreachable = true
+warn_unused_ignores = true
+exclude = ["^sandbox/", "^mutants/"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+source = ["scx"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+
+[tool.mutmut]
+paths_to_mutate = ["src/scx/domain", "src/scx/application"]
+tests_dir = ["tests/unit", "tests/contracts"]
+
+[tool.importlinter]
+root_package = "scx"
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal layer dependency direction"
+type = "layers"
+layers = [
+    "scx.presentation",
+    "scx.infrastructure",
+    "scx.application",
+    "scx.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domain purity — zero external framework or I/O imports"
+type = "forbidden"
+source_modules = ["scx.domain"]
+forbidden_modules = [
+    "scx.application",
+    "scx.infrastructure",
+    "scx.presentation",
+    "scx.config",
+    "pydantic_settings",
+]
+
+[[tool.importlinter.contracts]]
+name = "Application independence from infrastructure and presentation"
+type = "forbidden"
+source_modules = ["scx.application"]
+forbidden_modules = [
+    "scx.infrastructure",
+    "scx.presentation",
+    "scx.config",
+]
