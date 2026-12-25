@@ -1,4 +1,4 @@
-"""Architectural fitness functions enforcing Hexagonal and import hygiene rules."""
+"""Architectural fitness functions enforcing context/layer Hexagonal and import hygiene rules."""
 
 from __future__ import annotations
 
@@ -6,6 +6,14 @@ import ast
 from pathlib import Path
 
 SRC_ROOT = Path(__file__).resolve().parents[2] / "src" / "scx"
+
+BOUNDED_CONTEXTS: tuple[str, ...] = (
+    "domain_profile",
+    "ingestion",
+    "taxonomy",
+    "synthesis",
+    "editorial",
+)
 
 FORBIDDEN_DOMAIN_ROOTS: frozenset[str] = frozenset(
     {
@@ -51,33 +59,41 @@ def test_no_src_prefix_imports_inside_src() -> None:
     assert not violations, "Import hygiene violations:\n" + "\n".join(violations)
 
 
-def test_domain_has_zero_framework_or_outer_layer_imports() -> None:
-    """Enforce Hexagonal core purity: `scx.domain` never imports outer layers or I/O frameworks."""
-    domain_dir = SRC_ROOT / "domain"
-    forbidden_internal = (
-        "scx.application",
-        "scx.infrastructure",
-        "scx.presentation",
-        "scx.config",
-    )
+def test_context_domain_layers_and_shared_kernel_have_zero_framework_imports() -> None:
+    """Enforce Hexagonal core purity inside every Bounded Context and `shared_kernel`."""
+    core_dirs = [
+        SRC_ROOT / "shared_kernel",
+        *(SRC_ROOT / ctx / "domain" for ctx in BOUNDED_CONTEXTS),
+    ]
+    forbidden_internal = ("scx.presentation", "scx.config")
     violations: list[str] = []
-    for py_file in _iter_python_files(domain_dir):
-        for module_name in _extract_imports(py_file):
-            root_pkg = module_name.split(".", maxsplit=1)[0]
-            if root_pkg in FORBIDDEN_DOMAIN_ROOTS or module_name.startswith(forbidden_internal):
-                rel = py_file.relative_to(SRC_ROOT.parent.parent)
-                violations.append(f"{rel}: forbidden domain import '{module_name}'")
+    for core_dir in core_dirs:
+        if not core_dir.exists():
+            continue
+        for py_file in _iter_python_files(core_dir):
+            for module_name in _extract_imports(py_file):
+                root_pkg = module_name.split(".", maxsplit=1)[0]
+                if root_pkg in FORBIDDEN_DOMAIN_ROOTS or module_name.startswith(forbidden_internal):
+                    rel = py_file.relative_to(SRC_ROOT.parent.parent)
+                    violations.append(f"{rel}: forbidden core import '{module_name}'")
     assert not violations, "Domain purity violations:\n" + "\n".join(violations)
 
 
-def test_application_does_not_import_infrastructure_or_presentation() -> None:
-    """Enforce Dependency Inversion: `scx.application` depends only on `scx.domain` and stdlib."""
-    app_dir = SRC_ROOT / "application"
-    forbidden_internal = ("scx.infrastructure", "scx.presentation", "scx.config")
+def test_context_application_layers_do_not_import_infrastructure_or_presentation() -> None:
+    """Enforce Dependency Inversion inside every Bounded Context."""
     violations: list[str] = []
-    for py_file in _iter_python_files(app_dir):
-        for module_name in _extract_imports(py_file):
-            if module_name.startswith(forbidden_internal):
-                rel = py_file.relative_to(SRC_ROOT.parent.parent)
-                violations.append(f"{rel}: forbidden application import '{module_name}'")
+    for ctx in BOUNDED_CONTEXTS:
+        app_dir = SRC_ROOT / ctx / "application"
+        if not app_dir.exists():
+            continue
+        forbidden_internal = (
+            f"scx.{ctx}.infrastructure",
+            "scx.presentation",
+            "scx.config",
+        )
+        for py_file in _iter_python_files(app_dir):
+            for module_name in _extract_imports(py_file):
+                if module_name.startswith(forbidden_internal):
+                    rel = py_file.relative_to(SRC_ROOT.parent.parent)
+                    violations.append(f"{rel}: forbidden application import '{module_name}'")
     assert not violations, "Application boundary violations:\n" + "\n".join(violations)

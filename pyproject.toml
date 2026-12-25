@@ -67,7 +67,19 @@ show_missing = true
 skip_empty = true
 
 [tool.mutmut]
-paths_to_mutate = ["src/scx/domain", "src/scx/application"]
+paths_to_mutate = [
+    "src/scx/shared_kernel",
+    "src/scx/domain_profile/domain",
+    "src/scx/domain_profile/application",
+    "src/scx/ingestion/domain",
+    "src/scx/ingestion/application",
+    "src/scx/taxonomy/domain",
+    "src/scx/taxonomy/application",
+    "src/scx/synthesis/domain",
+    "src/scx/synthesis/application",
+    "src/scx/editorial/domain",
+    "src/scx/editorial/application",
+]
 tests_dir = ["tests/unit", "tests/contracts"]
 
 [tool.importlinter]
@@ -75,33 +87,88 @@ root_package = "scx"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Hexagonal layer dependency direction"
+name = "Hexagonal layers inside domain_profile"
 type = "layers"
 layers = [
-    "scx.presentation",
-    "scx.infrastructure",
-    "scx.application",
-    "scx.domain",
+    "scx.domain_profile.infrastructure",
+    "scx.domain_profile.application",
+    "scx.domain_profile.domain",
 ]
 
 [[tool.importlinter.contracts]]
-name = "Domain purity — zero external framework or I/O imports"
+name = "Hexagonal layers inside ingestion"
+type = "layers"
+layers = [
+    "scx.ingestion.infrastructure",
+    "scx.ingestion.application",
+    "scx.ingestion.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal layers inside taxonomy"
+type = "layers"
+layers = [
+    "scx.taxonomy.infrastructure",
+    "scx.taxonomy.application",
+    "scx.taxonomy.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal layers inside synthesis"
+type = "layers"
+layers = [
+    "scx.synthesis.infrastructure",
+    "scx.synthesis.application",
+    "scx.synthesis.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal layers inside editorial"
+type = "layers"
+layers = [
+    "scx.editorial.infrastructure",
+    "scx.editorial.application",
+    "scx.editorial.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Bounded Contexts are independent siblings"
+type = "independence"
+modules = [
+    "scx.domain_profile",
+    "scx.ingestion",
+    "scx.taxonomy",
+    "scx.synthesis",
+    "scx.editorial",
+]
+
+[[tool.importlinter.contracts]]
+name = "Shared Kernel purity — zero imports from contexts, presentation, or config"
 type = "forbidden"
-source_modules = ["scx.domain"]
+source_modules = ["scx.shared_kernel"]
 forbidden_modules = [
-    "scx.application",
-    "scx.infrastructure",
+    "scx.domain_profile",
+    "scx.ingestion",
+    "scx.taxonomy",
+    "scx.synthesis",
+    "scx.editorial",
     "scx.presentation",
     "scx.config",
     "pydantic_settings",
 ]
 
 [[tool.importlinter.contracts]]
-name = "Application independence from infrastructure and presentation"
+name = "Domain purity — zero external config or presentation imports"
 type = "forbidden"
-source_modules = ["scx.application"]
+source_modules = [
+    "scx.domain_profile.domain",
+    "scx.ingestion.domain",
+    "scx.taxonomy.domain",
+    "scx.synthesis.domain",
+    "scx.editorial.domain",
+]
 forbidden_modules = [
-    "scx.infrastructure",
     "scx.presentation",
     "scx.config",
+    "pydantic_settings",
 ]
