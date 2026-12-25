@@ -1,7 +1,7 @@
 [project]
 name = "scx"
 version = "0.1.0"
-description = "Summa Chrestorum X — Domain-agnostic engine for deep technical treatises (Summas)"
+description = "Summa Chrestorum X (SCX) is a domain-agnostic, three-layer Neuro-Symbolic Knowledge Compiler structured as a Hub-and-Spoke architecture, distilling heterogeneous corpora into an immutable, content-addressed epistemic Hub that drives independent, one-way multimodal Spoke projections for any domain X."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
