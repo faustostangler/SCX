@@ -140,8 +140,9 @@ class TestEventEnvelopeConstruction:
         assert first == second
         assert hash(first) == hash(second)
         assert not hasattr(first, "__dict__")
+        field_name = "event_id"
         with pytest.raises(FrozenInstanceError):
-            setattr(first, "event_id", "evt-2")  # noqa: B010
+            setattr(first, field_name, "evt-2")
 
 
 class TestEventEnvelopeValidation:

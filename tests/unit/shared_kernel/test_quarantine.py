@@ -110,8 +110,9 @@ class TestQuarantineRecordConstruction:
         assert first == second
         assert hash(first) == hash(second)
         assert not hasattr(first, "__dict__")
+        field_name = "gate_name"
         with pytest.raises(FrozenInstanceError):
-            setattr(first, "gate_name", "other")  # noqa: B010
+            setattr(first, field_name, "other")
 
 
 class TestQuarantineRecordValidation:

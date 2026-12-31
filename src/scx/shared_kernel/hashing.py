@@ -5,13 +5,9 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
+from scx.shared_kernel._validation import require_trimmed_non_empty
+
 _HEX_64_PATTERN = re.compile(r"[0-9a-f]{64}", re.ASCII)
-
-
-def _require_trimmed_non_blank(value: str, field_name: str) -> str:
-    if not value or value != value.strip():
-        raise ValueError(f"{field_name} must be a non-blank trimmed string")
-    return value
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,14 +68,14 @@ class LeafDigests:
         rules_version: str,
     ) -> "LeafDigests":
         """Construct LeafDigests after validating versions and deriving leaf_hash."""
-        clean_ontology = _require_trimmed_non_blank(ontology_version, "ontology_version")
-        clean_rules = _require_trimmed_non_blank(rules_version, "rules_version")
+        require_trimmed_non_empty(ontology_version, "ontology_version")
+        require_trimmed_non_empty(rules_version, "rules_version")
         leaf_hash = ContentHash.from_parts(
             prose_hash.value,
             claims_hash.value,
             rdf_hash.value,
-            clean_ontology,
-            clean_rules,
+            ontology_version,
+            rules_version,
         )
         return cls(
             prose_hash=prose_hash,

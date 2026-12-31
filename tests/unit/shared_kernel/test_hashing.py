@@ -179,7 +179,7 @@ def test_leaf_digests_rejects_blank_or_padded_versions(bad_version: str) -> None
 
     with pytest.raises(
         ValueError,
-        match="ontology_version must be a non-blank trimmed string",
+        match="ontology_version must be a non-empty trimmed string",
     ):
         LeafDigests.from_components(
             prose_hash=h,
@@ -191,7 +191,7 @@ def test_leaf_digests_rejects_blank_or_padded_versions(bad_version: str) -> None
 
     with pytest.raises(
         ValueError,
-        match="rules_version must be a non-blank trimmed string",
+        match="rules_version must be a non-empty trimmed string",
     ):
         LeafDigests.from_components(
             prose_hash=h,
