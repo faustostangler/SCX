@@ -1,13 +1,18 @@
 [project]
 name = "scx"
 version = "0.1.0"
-description = "Summa Chrestorum X (SCX) is a domain-agnostic, three-layer Neuro-Symbolic Knowledge Compiler structured as a Hub-and-Spoke architecture, distilling heterogeneous corpora into an immutable, content-addressed epistemic Hub that drives independent, one-way multimodal Spoke projections for any domain X."
+description = "Summa Chrestorum X (SCX) is a domain-agnostic, three-layer Neuro-Symbolic Knowledge Compiler structured as a Hub-and-Spoke architecture."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.10.0",
     "pydantic-settings>=2.7.0",
 ]
+
+[project.optional-dependencies]
+ontology = []
+solver = []
+video = []
 
 [dependency-groups]
 dev = [
@@ -71,14 +76,24 @@ paths_to_mutate = [
     "src/scx/shared_kernel",
     "src/scx/domain_profile/domain",
     "src/scx/domain_profile/application",
+    "src/scx/compliance/domain",
+    "src/scx/compliance/application",
+    "src/scx/discovery/domain",
+    "src/scx/discovery/application",
     "src/scx/ingestion/domain",
     "src/scx/ingestion/application",
     "src/scx/taxonomy/domain",
     "src/scx/taxonomy/application",
     "src/scx/synthesis/domain",
     "src/scx/synthesis/application",
-    "src/scx/editorial/domain",
-    "src/scx/editorial/application",
+    "src/scx/ontology/domain",
+    "src/scx/ontology/application",
+    "src/scx/pedagogy/domain",
+    "src/scx/pedagogy/application",
+    "src/scx/production/domain",
+    "src/scx/production/application",
+    "src/scx/reasoning/domain",
+    "src/scx/reasoning/application",
 ]
 tests_dir = ["tests/unit", "tests/contracts"]
 
@@ -93,6 +108,24 @@ layers = [
     "scx.domain_profile.infrastructure",
     "scx.domain_profile.application",
     "scx.domain_profile.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal layers inside compliance"
+type = "layers"
+layers = [
+    "scx.compliance.infrastructure",
+    "scx.compliance.application",
+    "scx.compliance.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal layers inside discovery"
+type = "layers"
+layers = [
+    "scx.discovery.infrastructure",
+    "scx.discovery.application",
+    "scx.discovery.domain",
 ]
 
 [[tool.importlinter.contracts]]
@@ -123,35 +156,76 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "Hexagonal layers inside editorial"
+name = "Hexagonal layers inside ontology"
 type = "layers"
 layers = [
-    "scx.editorial.infrastructure",
-    "scx.editorial.application",
-    "scx.editorial.domain",
+    "scx.ontology.infrastructure",
+    "scx.ontology.application",
+    "scx.ontology.domain",
 ]
 
 [[tool.importlinter.contracts]]
-name = "Bounded Contexts are independent siblings"
+name = "Hexagonal layers inside pedagogy"
+type = "layers"
+layers = [
+    "scx.pedagogy.infrastructure",
+    "scx.pedagogy.application",
+    "scx.pedagogy.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal layers inside production"
+type = "layers"
+layers = [
+    "scx.production.infrastructure",
+    "scx.production.application",
+    "scx.production.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal layers inside reasoning"
+type = "layers"
+layers = [
+    "scx.reasoning.infrastructure",
+    "scx.reasoning.application",
+    "scx.reasoning.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "Bounded Contexts and Thin Exporters are independent siblings"
 type = "independence"
 modules = [
     "scx.domain_profile",
+    "scx.compliance",
+    "scx.discovery",
     "scx.ingestion",
     "scx.taxonomy",
     "scx.synthesis",
-    "scx.editorial",
+    "scx.ontology",
+    "scx.pedagogy",
+    "scx.production",
+    "scx.reasoning",
+    "scx.pes_export",
+    "scx.compendium_export",
 ]
 
 [[tool.importlinter.contracts]]
-name = "Shared Kernel purity — zero imports from contexts, presentation, or config"
+name = "Shared Kernel purity — zero imports from contexts, exporters, presentation, or config"
 type = "forbidden"
 source_modules = ["scx.shared_kernel"]
 forbidden_modules = [
     "scx.domain_profile",
+    "scx.compliance",
+    "scx.discovery",
     "scx.ingestion",
     "scx.taxonomy",
     "scx.synthesis",
-    "scx.editorial",
+    "scx.ontology",
+    "scx.pedagogy",
+    "scx.production",
+    "scx.reasoning",
+    "scx.pes_export",
+    "scx.compendium_export",
     "scx.presentation",
     "scx.config",
     "pydantic_settings",
@@ -162,10 +236,15 @@ name = "Domain purity — zero external config or presentation imports"
 type = "forbidden"
 source_modules = [
     "scx.domain_profile.domain",
+    "scx.compliance.domain",
+    "scx.discovery.domain",
     "scx.ingestion.domain",
     "scx.taxonomy.domain",
     "scx.synthesis.domain",
-    "scx.editorial.domain",
+    "scx.ontology.domain",
+    "scx.pedagogy.domain",
+    "scx.production.domain",
+    "scx.reasoning.domain",
 ]
 forbidden_modules = [
     "scx.presentation",

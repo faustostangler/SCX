@@ -1,3 +1,3 @@
-"""ingestion Infrastructure layer — concrete OCR/IO Adapters and ACLs."""
+"""ingestion Infrastructure: concrete Adapters and Anti-Corruption Layers."""
 
 __all__: list[str] = []

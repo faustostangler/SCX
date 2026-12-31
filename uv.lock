@@ -1097,6 +1097,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.10.0" },
     { name = "pydantic-settings", specifier = ">=2.7.0" },
 ]
+provides-extras = ["ontology", "solver", "video"]
 
 [package.metadata.requires-dev]
 dev = [

@@ -1,3 +1,3 @@
-"""ingestion Bounded Context — raw corpus intake and hybrid OCR triage."""
+"""ingestion Bounded Context: structural parsing, dedup, SourceTier, AttributeTree, and series."""
 
 __all__: list[str] = []

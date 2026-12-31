@@ -1,3 +1,3 @@
-"""synthesis Bounded Context — epistemic gap filling, LLM orchestration, cache & quota."""
+"""synthesis Bounded Context: CorpusRetrieverPort, STORM/CRAG, Gate 1, and CanonicalLeaf hub."""
 
 __all__: list[str] = []

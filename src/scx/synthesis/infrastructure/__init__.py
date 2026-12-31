@@ -1,3 +1,3 @@
-"""synthesis Infrastructure layer — LLM, cache, prompt catalog & quota Adapters."""
+"""synthesis Infrastructure: concrete Adapters and Anti-Corruption Layers."""
 
 __all__: list[str] = []

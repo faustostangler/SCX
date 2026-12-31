@@ -1,3 +1,3 @@
-"""ingestion Application layer — use cases and abstract Port interfaces."""
+"""ingestion Application: thin Mutable Shell use cases and abstract Ports."""
 
 __all__: list[str] = []

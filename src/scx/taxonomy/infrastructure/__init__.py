@@ -1,3 +1,3 @@
-"""taxonomy Infrastructure layer — concrete Adapters and ACLs."""
+"""taxonomy Infrastructure: concrete Adapters and Anti-Corruption Layers."""
 
 __all__: list[str] = []

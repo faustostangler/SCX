@@ -1,3 +1,3 @@
-"""domain_profile Infrastructure layer — concrete Adapters and ACLs."""
+"""domain_profile Infrastructure: concrete Adapters and Anti-Corruption Layers."""
 
 __all__: list[str] = []

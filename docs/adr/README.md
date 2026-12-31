@@ -1,7 +1,19 @@
 # Architecture Decision Records (ADR) — SCX Textbook
 
-Every significant architectural decision in Summa Chrestorum X (SCX) is recorded here **before** implementation. Together, these ADRs form the living textbook of the project's evolution.
+Every significant architectural decision in Summa Chrestorum X (`SCX`) is recorded here in **YADR** format (`Layer 0` gate frontmatter + `Layer 1` concise MADR core + `Layer 2` conditional technical contract annex) **before** implementation, following [`ADR-0001`](ADR-0001-yadr-format-and-pre-yadr-minutes.md).
 
-| ADR | Title | Status |
-| :--- | :--- | :--- |
-| *(pending grilling & reconstruction)* | — | — |
+## Pre-YADR Working Group Minutes Rule
+
+* All exploratory grilling, conceptual synthesis, and trade-off reconciliations live in [`docs/minutes/`](../minutes/) (**Working Group Minutes**) as **pre-YADR references**.
+* Before drafting or modifying any YADR, consult its mapped Working Group Minutes when available; it is recommended to list their IDs in the Layer 0 YAML field `pre_yadr_minutes: [...]` and mirror clickable links in `## References`.
+
+## ADR Index
+
+| ADR | Title | Status | Pre-YADR Minutes | Scope |
+| :--- | :--- | :--- | :--- | :--- |
+| [ADR-0001](ADR-0001-yadr-format-and-pre-yadr-minutes.md) | YADR Format and Pre-YADR Working Group Minutes Governance | `Accepted` | `002`, `005`, `011` | Meta-governance for YADR authorship and `pre_yadr_minutes` lineage |
+| [ADR-0002](ADR-0002-hub-and-spoke-modular-monolith.md) | Three-Layer Hub-and-Spoke Modular Monolith Topology | `Accepted` | `006`, `009` | Cross-cutting topology & 10 Bounded Contexts |
+| `ADR-0003` | `SCX Core` Grammar, `OntologyPack` Extension, `Evidence Contract` & Storage Boundary | `Planned` | `007`, `008`, `009`, `011`, `012`, `013` | 7+4 BFO-aligned classes, 13 predicates, `epistemic_contracts`, Named Graphs, `Oxigraph` vs `DuckDB` |
+| `ADR-0004` | Semantic Ingestion, `Extraction Quality Contract` & `SSSOM` Alignment | `Planned` | `007`, `008`, `009`, `010`, `011`, `012`, `013` | `AttributeTree`, `AssertionStatus`/`Laterality`, 4-state clinical queries, `Blocking`/`Splink`, `SSSOM` |
+| `ADR-0005` | Formal Verification (`SHACL` + `OWL 2 RL`), Active Learning & M1/M2 Scope | `Planned` | `008`, `009`, `010`, `011`, `012`, `013` | `gates.formal`: `SHACL` CWA gate, `OWL 2 RL` weakest-link, deterministic status promotion, `tcb_debt.md` |
+| `ADR-0006` | Compliance, LGPD & `Privacy Release Contract` | `Planned` | `008`, `013` | `gates.tmac`: 3 Privacy Zones, Forgettable Payloads, per-profile HMAC tokens, fail-closed PHI surface |

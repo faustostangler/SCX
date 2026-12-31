@@ -1,4 +1,4 @@
-"""Architectural fitness functions enforcing context/layer Hexagonal and import hygiene rules."""
+"""Architectural fitness functions enforcing Hexagonal layers and import hygiene."""
 
 from __future__ import annotations
 
@@ -9,10 +9,20 @@ SRC_ROOT = Path(__file__).resolve().parents[2] / "src" / "scx"
 
 BOUNDED_CONTEXTS: tuple[str, ...] = (
     "domain_profile",
+    "compliance",
+    "discovery",
     "ingestion",
     "taxonomy",
     "synthesis",
-    "editorial",
+    "ontology",
+    "pedagogy",
+    "production",
+    "reasoning",
+)
+
+THIN_EXPORTERS: tuple[str, ...] = (
+    "pes_export",
+    "compendium_export",
 )
 
 FORBIDDEN_DOMAIN_ROOTS: frozenset[str] = frozenset(
@@ -29,6 +39,14 @@ FORBIDDEN_DOMAIN_ROOTS: frozenset[str] = frozenset(
         "langfuse",
         "opentelemetry",
         "structlog",
+        "pyoxigraph",
+        "duckdb",
+        "polars",
+        "pyarrow",
+        "rudof",
+        "reasonable",
+        "z3",
+        "ortools",
     }
 )
 
@@ -46,6 +64,18 @@ def _extract_imports(file_path: Path) -> list[str]:
         elif isinstance(node, ast.ImportFrom) and node.module is not None:
             imports.append(node.module)
     return imports
+
+
+def test_expected_greenfield_packages_exist_and_no_obsolete_dirs_remain() -> None:
+    """Verify exact 10 Bounded Contexts, 2 thin exporters, and zero obsolete packages."""
+    assert not (SRC_ROOT / "editorial").exists(), "Obsolete package 'editorial' must not exist"
+    for ctx in BOUNDED_CONTEXTS:
+        for layer in ("domain", "application", "infrastructure"):
+            layer_init = SRC_ROOT / ctx / layer / "__init__.py"
+            assert layer_init.is_file(), f"Missing Hexagonal layer package: {layer_init}"
+    for exporter in THIN_EXPORTERS:
+        exp_init = SRC_ROOT / exporter / "__init__.py"
+        assert exp_init.is_file(), f"Missing thin exporter package: {exp_init}"
 
 
 def test_no_src_prefix_imports_inside_src() -> None:
@@ -68,8 +98,6 @@ def test_context_domain_layers_and_shared_kernel_have_zero_framework_imports() -
     forbidden_internal = ("scx.presentation", "scx.config")
     violations: list[str] = []
     for core_dir in core_dirs:
-        if not core_dir.exists():
-            continue
         for py_file in _iter_python_files(core_dir):
             for module_name in _extract_imports(py_file):
                 root_pkg = module_name.split(".", maxsplit=1)[0]
@@ -84,8 +112,6 @@ def test_context_application_layers_do_not_import_infrastructure_or_presentation
     violations: list[str] = []
     for ctx in BOUNDED_CONTEXTS:
         app_dir = SRC_ROOT / ctx / "application"
-        if not app_dir.exists():
-            continue
         forbidden_internal = (
             f"scx.{ctx}.infrastructure",
             "scx.presentation",

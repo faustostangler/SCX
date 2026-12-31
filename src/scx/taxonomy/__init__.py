@@ -1,3 +1,3 @@
-"""taxonomy Bounded Context — balanced slicing and derivation/coverage validation."""
+"""taxonomy Bounded Context: MECE-DAG waves, RAPTOR, KET-RAG, EmergentConcept, and conflicts."""
 
 __all__: list[str] = []

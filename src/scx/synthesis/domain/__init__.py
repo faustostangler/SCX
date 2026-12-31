@@ -1,3 +1,3 @@
-"""synthesis Domain layer — pure deterministic synthesis rules, zero I/O or SDKs."""
+"""synthesis Domain: pure Functional Core rules with zero I/O or frameworks."""
 
 __all__: list[str] = []
