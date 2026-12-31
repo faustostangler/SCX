@@ -1,15 +1,8 @@
 # Code Atlas History (`root..HEAD`)
 
-Tracked `13` commits and `40` unique code symbols.
+Tracked `14` commits and `40` unique code symbols.
 
 ## Evolution Timeline
-
-![Evolution Timeline](images/timeline.jpg)
-
-Vector image: [timeline.svg](images/timeline.svg)
-
-<details>
-<summary>Mermaid source</summary>
 
 ```mermaid
 flowchart LR
@@ -42,29 +35,20 @@ flowchart LR
     c_ba69b8b --> c_e11da50
     c_613aeba["<b>613aeba • 2026-12-30 23-53-49</b><br/><span style='font-size:11px;opacity:0.78'>test(shared_kernel): anchor Val... (+0/~0/-0)</span>"]:::test
     c_e11da50 --> c_613aeba
+    c_f25b0f5["<b>f25b0f5 • 2026-12-31 11-03-31</b><br/><span style='font-size:11px;opacity:0.78'>feat: initialize code_atlas mod... (+0/~21/-0)</span>"]:::feat
+    c_613aeba --> c_f25b0f5
 ```
 
-</details>
-
 ## Codebase Growth
-
-![Codebase Growth](images/growth.jpg)
-
-Vector image: [growth.svg](images/growth.svg)
-
-<details>
-<summary>Mermaid source</summary>
 
 ```mermaid
 xychart-beta
     title "Codebase Evolution (Symbols vs Tests)"
-    x-axis ["5c2e9ca", "683932b", "d89b436", "78fc088", "9562379", "d62529d", "72426f5", "1e35b64", "6e053dd", "a4171a1", "ba69b8b", "e11da50", "613aeba"]
+    x-axis ["5c2e9ca", "683932b", "d89b436", "78fc088", "9562379", "d62529d", "72426f5", "1e35b64", "6e053dd", "a4171a1", "ba69b8b", "e11da50", "613aeba", "f25b0f5"]
     y-axis "Count" 0 --> 61
-    bar [0, 1, 1, 1, 1, 1, 1, 1, 1, 28, 37, 36, 36]
-    line [0, 3, 3, 3, 3, 4, 4, 4, 5, 26, 46, 49, 49]
+    bar [0, 1, 1, 1, 1, 1, 1, 1, 1, 28, 37, 36, 36, 36]
+    line [0, 3, 3, 3, 3, 4, 4, 4, 5, 26, 46, 49, 49, 49]
 ```
-
-</details>
 
 ## Dated Snapshots
 
@@ -83,48 +67,49 @@ xychart-beta
 | `2026-12-30 23-47-50` | `ba69b8b` | `SPEC-0002` | `+9 / ~0 / -0` | `37` | `46` | feat(shared_kernel): add provenance, event envelope, and quarantine primitives (SPEC-0002) | [2026-12-30 23-47-50 ba69b8b](2026-12-30%2023-47-50%20ba69b8b/2026-12-30%2023-47-50%20ba69b8b.md) |
 | `2026-12-30 23-50-04` | `e11da50` | `SPEC-0002` | `+0 / ~2 / -1` | `36` | `49` | feat(shared_kernel): wire public __all__ exports, DRY hashing validation, and add public API tests (SPEC-0002) | [2026-12-30 23-50-04 e11da50](2026-12-30%2023-50-04%20e11da50/2026-12-30%2023-50-04%20e11da50.md) |
 | `2026-12-30 23-53-49` | `613aeba` | none | `+0 / ~0 / -0` | `36` | `49` | test(shared_kernel): anchor ValueError matches and unwrap Hypothesis methods for mutmut 3.10 | [2026-12-30 23-53-49 613aeba](2026-12-30%2023-53-49%20613aeba/2026-12-30%2023-53-49%20613aeba.md) |
+| `2026-12-31 11-03-31` | `f25b0f5` | none | `+0 / ~21 / -0` | `36` | `49` | feat: initialize code_atlas module with core extraction, rendering, and pipeline logic | [2026-12-31 11-03-31 f25b0f5](2026-12-31%2011-03-31%20f25b0f5/2026-12-31%2011-03-31%20f25b0f5.md) |
 
 ## Symbol Lineage
 
 | Module | Kind | Symbol | State | Summary | Created | Last Change |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- |
-| `scx.config` | `class` | `SCXSettings` | `active` | Root operational configuration loaded from environment variables and `.env`. | `2026-12-23 10-39-39` (`683932b`) | `2026-12-30 23-04-58` (`d62529d`): feat: initialize SCX modular monolith repository structu |
+| `scx.config` | `class` | `SCXSettings` | `active` | Root operational configuration backed by `pydantic_settings.BaseSettings`. | `2026-12-23 10-39-39` (`683932b`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
 | `scx.config` | `field` | `SCXSettings.cache_dir` | `removed` | none | `2026-12-30 23-04-58` (`d62529d`) | `2026-12-30 23-04-58` (`d62529d`): feat: initialize SCX modular monolith repository structu |
 | `scx.config` | `field` | `SCXSettings.data_dir` | `active` | none | `2026-12-30 23-04-58` (`d62529d`) | `2026-12-30 23-04-58` (`d62529d`): feat: initialize SCX modular monolith repository structu |
 | `scx.config` | `field` | `SCXSettings.packs_dir` | `active` | none | `2026-12-30 23-04-58` (`d62529d`) | `2026-12-30 23-04-58` (`d62529d`): feat: initialize SCX modular monolith repository structu |
 | `scx.shared_kernel._validation` | `func` | `require_aware_datetime` | `active` | Validate that a datetime carries a non-null timezone offset. | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-30 23-47-50` (`ba69b8b`): feat(shared_kernel): add provenance, event envelope, and |
 | `scx.shared_kernel._validation` | `func` | `require_trimmed_non_empty` | `active` | Validate that a string is non-empty and has no leading or trailing whitespace. | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-30 23-47-50` (`ba69b8b`): feat(shared_kernel): add provenance, event envelope, and |
-| `scx.shared_kernel.events` | `class` | `EventEnvelope` | `active` | Immutable metadata wrapper for typed cross-context domain and integration events. | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-30 23-47-50` (`ba69b8b`): feat(shared_kernel): add provenance, event envelope, and |
-| `scx.shared_kernel.events` | `method` | `EventEnvelope.__post_init__` | `active` | calls ValueError, _SCHEMA_VERSION_RE.fullmatch, require_aware_datetime; raises ValueError | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-30 23-47-50` (`ba69b8b`): feat(shared_kernel): add provenance, event envelope, and |
-| `scx.shared_kernel.hashing` | `class` | `ContentHash` | `active` | Validated lowercase 64-character ASCII hexadecimal SHA-256 digest. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
-| `scx.shared_kernel.hashing` | `class` | `LeafDigests` | `active` | Layer-segregated content digests for deterministic leaf recompilation. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-50-04` (`e11da50`): feat(shared_kernel): wire public __all__ exports, DRY ha |
+| `scx.shared_kernel.events` | `class` | `EventEnvelope` | `active` | Immutable metadata wrapper for typed cross-context domain and integration events. | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
+| `scx.shared_kernel.events` | `method` | `EventEnvelope.__post_init__` | `active` | Enforce all EventEnvelope metadata invariants immediately after construction. | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
+| `scx.shared_kernel.hashing` | `class` | `ContentHash` | `active` | Validated lowercase 64-character ASCII hexadecimal SHA-256 digest. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
+| `scx.shared_kernel.hashing` | `class` | `LeafDigests` | `active` | Layer-segregated content digests for deterministic leaf recompilation. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
 | `scx.shared_kernel.hashing` | `func` | `_require_trimmed_non_blank` | `removed` | calls ValueError, value.strip; raises ValueError | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-50-04` (`e11da50`): feat(shared_kernel): wire public __all__ exports, DRY ha |
-| `scx.shared_kernel.hashing` | `method` | `ContentHash.__post_init__` | `active` | Validate that value is strictly 64 lowercase ASCII hex characters. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
+| `scx.shared_kernel.hashing` | `method` | `ContentHash.__post_init__` | `active` | Enforce the 64-character lowercase ASCII hexadecimal invariant on `value`. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
 | `scx.shared_kernel.hashing` | `method` | `ContentHash.__str__` | `active` | Return the canonical lowercase hex digest string. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
 | `scx.shared_kernel.hashing` | `method` | `ContentHash.from_bytes` | `active` | Hash raw bytes using SHA-256. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
-| `scx.shared_kernel.hashing` | `method` | `ContentHash.from_parts` | `active` | Hash one or more text parts using injective length-prefixed framing. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
-| `scx.shared_kernel.hashing` | `method` | `ContentHash.from_text` | `active` | Hash text after NFKC Unicode normalization and UTF-8 encoding. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
-| `scx.shared_kernel.hashing` | `method` | `LeafDigests.from_components` | `active` | Construct LeafDigests after validating versions and deriving leaf_hash. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-50-04` (`e11da50`): feat(shared_kernel): wire public __all__ exports, DRY ha |
-| `scx.shared_kernel.identifiers` | `class` | `DomainProfileId` | `active` | Validated lowercase ASCII slug safe for isolated data/<x_id>/ paths. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
-| `scx.shared_kernel.identifiers` | `method` | `DomainProfileId.__post_init__` | `active` | Validate that value matches [a-z][a-z0-9_-]{1,63} strictly in ASCII. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
+| `scx.shared_kernel.hashing` | `method` | `ContentHash.from_parts` | `active` | Hash one or more text parts using injective length-prefixed framing. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
+| `scx.shared_kernel.hashing` | `method` | `ContentHash.from_text` | `active` | Hash text after NFKC Unicode normalization and UTF-8 encoding. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
+| `scx.shared_kernel.hashing` | `method` | `LeafDigests.from_components` | `active` | Construct `LeafDigests` after validating versions and deriving `leaf_hash`. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
+| `scx.shared_kernel.identifiers` | `class` | `DomainProfileId` | `active` | Validated lowercase ASCII slug safe for isolated `data/<x_id>/` paths. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
+| `scx.shared_kernel.identifiers` | `method` | `DomainProfileId.__post_init__` | `active` | Enforce the strict ASCII slug invariant on `value`. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
 | `scx.shared_kernel.identifiers` | `method` | `DomainProfileId.__str__` | `active` | Return the canonical identifier string. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
-| `scx.shared_kernel.provenance` | `class` | `ProvenanceTag` | `active` | Closed vocabulary classifying the origin channel of an epistemic item. | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-30 23-47-50` (`ba69b8b`): feat(shared_kernel): add provenance, event envelope, and |
-| `scx.shared_kernel.provenance` | `class` | `SourceTier` | `active` | Epistemic authority ranking where lower integer values denote higher authority. | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-30 23-47-50` (`ba69b8b`): feat(shared_kernel): add provenance, event envelope, and |
+| `scx.shared_kernel.provenance` | `class` | `ProvenanceTag` | `active` | Closed uppercase vocabulary classifying the origin channel of an epistemic item. | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
+| `scx.shared_kernel.provenance` | `class` | `SourceTier` | `active` | Epistemic authority ranking where lower integer values denote higher authority. | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
 | `scx.shared_kernel.provenance` | `method` | `SourceTier.outranks` | `active` | Return whether this tier holds strictly higher epistemic authority than other. | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-30 23-47-50` (`ba69b8b`): feat(shared_kernel): add provenance, event envelope, and |
-| `scx.shared_kernel.quarantine` | `class` | `QuarantineRecord` | `active` | Immutable record describing an artifact rejected by a validation or policy gate. | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-30 23-47-50` (`ba69b8b`): feat(shared_kernel): add provenance, event envelope, and |
-| `scx.shared_kernel.quarantine` | `method` | `QuarantineRecord.__post_init__` | `active` | calls require_aware_datetime, require_trimmed_non_empty | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-30 23-47-50` (`ba69b8b`): feat(shared_kernel): add provenance, event envelope, and |
-| `scx.shared_kernel.result` | `class` | `Err` | `active` | Failure variant carrying a typed error. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
-| `scx.shared_kernel.result` | `class` | `Ok` | `active` | Success variant carrying a typed value. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
+| `scx.shared_kernel.quarantine` | `class` | `QuarantineRecord` | `active` | Immutable record describing an artifact rejected by a validation or policy gate. | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
+| `scx.shared_kernel.quarantine` | `method` | `QuarantineRecord.__post_init__` | `active` | Enforce trimmed audit metadata and timezone-aware timestamp invariants. | `2026-12-30 23-47-50` (`ba69b8b`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
+| `scx.shared_kernel.result` | `class` | `Err` | `active` | Failure variant of `Result[T, E]` carrying a typed error. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
+| `scx.shared_kernel.result` | `class` | `Ok` | `active` | Success variant of `Result[T, E]` carrying a typed value. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
 | `scx.shared_kernel.result` | `method` | `Err.is_err` | `active` | Return True because this variant represents failure. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
 | `scx.shared_kernel.result` | `method` | `Err.is_ok` | `active` | Return False because this variant represents failure. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
 | `scx.shared_kernel.result` | `method` | `Err.map` | `active` | Return self unchanged without invoking fn. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
-| `scx.shared_kernel.result` | `method` | `Err.map_err` | `active` | Apply fn to the wrapped error and return a new Err. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
-| `scx.shared_kernel.result` | `method` | `Err.unwrap` | `active` | Raise ValueError because an Err variant holds no success value. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
+| `scx.shared_kernel.result` | `method` | `Err.map_err` | `active` | Apply `fn` to the wrapped error and return a new `Err` variant. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
+| `scx.shared_kernel.result` | `method` | `Err.unwrap` | `active` | Raise `ValueError` unconditionally because an `Err` variant holds no value. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
 | `scx.shared_kernel.result` | `method` | `Err.unwrap_err` | `active` | Return the wrapped error value. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
 | `scx.shared_kernel.result` | `method` | `Ok.is_err` | `active` | Return False because this variant represents success. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
 | `scx.shared_kernel.result` | `method` | `Ok.is_ok` | `active` | Return True because this variant represents success. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
-| `scx.shared_kernel.result` | `method` | `Ok.map` | `active` | Apply fn to the wrapped value and return a new Ok. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
+| `scx.shared_kernel.result` | `method` | `Ok.map` | `active` | Apply `fn` to the wrapped value and return a new `Ok` variant. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
 | `scx.shared_kernel.result` | `method` | `Ok.map_err` | `active` | Return self unchanged without invoking fn. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
 | `scx.shared_kernel.result` | `method` | `Ok.unwrap` | `active` | Return the wrapped success value. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
-| `scx.shared_kernel.result` | `method` | `Ok.unwrap_err` | `active` | Raise ValueError because an Ok variant holds no error. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |
+| `scx.shared_kernel.result` | `method` | `Ok.unwrap_err` | `active` | Raise `ValueError` unconditionally because an `Ok` variant holds no error. | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-31 11-03-31` (`f25b0f5`): feat: initialize code_atlas module with core extraction, |
 | `scx.shared_kernel.result` | `type` | `Result` | `active` | Ok[T] | Err[E] | `2026-12-30 23-47-39` (`a4171a1`) | `2026-12-30 23-47-39` (`a4171a1`): feat(shared_kernel): add Result, ContentHash, LeafDigest |

@@ -670,6 +670,11 @@ def write_master_readme(
         "",
         "## Primary Views",
         "",
+        "* [Interactive 4-Axis Blueprint Cockpit](atlas.html) — Self-contained offline HTML "
+        "cockpit with Blueprint Graph, Treemap, DSM Matrix, Forest-to-Leaf Tree, Analytics, "
+        "Time-travel Diff, Lenses, and Zoom-4 Leaf Inspector.",
+        "* [Canonical Temporal AST JSON](atlas_data.json) — Machine-readable temporal snapshot "
+        'and lineage dataset (`schema_version: "1.0"`).',
         "* [Strategic Overview](strategic/STRATEGIC_OVERVIEW.md) — Hub-and-Spoke context health, "
         "readiness matrix, evolution timeline, growth chart, and ADR/SPEC links.",
         "* [Latest 4-Zoom Code Atlas](latest/CODE_ATLAS.md) — Architecture, dependencies, "
@@ -680,20 +685,23 @@ def write_master_readme(
         "## Regeneration Commands",
         "",
         "```bash",
-        "# Incremental sync (renders only new or changed diagrams)",
-        "python3 scripts/run_code_atlas.py sync",
+        "# Incremental sync (generates atlas.html, atlas_data.json, and Markdown)",
+        "uv run --no-sync python scripts/run_code_atlas.py sync",
         "",
-        "# Full clean rebuild from commit 1 to HEAD",
-        "python3 scripts/run_code_atlas.py rebuild",
+        "# Full clean rebuild from commit 1 to HEAD (add --static-images for JPG/SVG)",
+        "uv run --no-sync python scripts/run_code_atlas.py rebuild",
         "",
         "# Ad-hoc diff bundle against working tree",
-        "python3 scripts/run_code_atlas.py diff HEAD WORKTREE",
+        "uv run --no-sync python scripts/run_code_atlas.py diff HEAD WORKTREE",
+        "",
+        "# Print clickable URL for atlas.html (add --launch to open browser)",
+        "uv run --no-sync python scripts/run_code_atlas.py open",
         "",
         "# Periodic watcher (every 5 minutes)",
-        "python3 scripts/run_code_atlas.py watch --interval 300",
+        "uv run --no-sync python scripts/run_code_atlas.py watch --interval 300",
         "",
         "# Optional git post-commit hook",
-        "python3 scripts/run_code_atlas.py install-hook",
+        "uv run --no-sync python scripts/run_code_atlas.py install-hook",
         "```",
         "",
     ]

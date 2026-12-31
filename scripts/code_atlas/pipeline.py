@@ -17,8 +17,10 @@ import time
 from pathlib import Path
 
 from .ast_extractor import build_repo_snapshot
+from .atlas_exporter import build_atlas_payload, write_atlas_json
 from .diff_engine import diff_snapshots, update_lineage
 from .git_inspector import get_head_info, list_commits
+from .html_builder import build_atlas_html
 from .image_renderer import render_jobs
 from .markdown_writers import (
     write_commit_dossier,
@@ -36,7 +38,7 @@ from .mermaid_builders import (
     build_growth_chart,
     build_strategic_contexts_diagram,
 )
-from .models import CommitInfo, RenderJob, RepoSnapshot
+from .models import CommitInfo, RenderJob, RepoSnapshot, SymbolDelta
 
 _STATE_FILE = ".atlas_state.json"
 
@@ -139,6 +141,7 @@ def run_sync(
     target: str = "HEAD",
     formats: set[str] | None = None,
     emit_images: bool = True,
+    include_worktree: bool = True,
     force_rebuild: bool = False,
 ) -> dict[str, int]:
     """Generate strategic overview, latest 4-zoom atlas, and dated commit history.
@@ -156,10 +159,12 @@ def run_sync(
         target: Inclusive upper-bound Git ref (default `"HEAD"`).
         formats: Requested image formats; defaults to `{"jpg", "svg"}`.
         emit_images: Whether to render Mermaid diagrams to image files.
+        include_worktree: Whether to append a synthetic `WORKTREE` entry when dirty.
         force_rebuild: Whether to wipe `out_dir` and ignore cached hashes.
 
     Returns:
-        Summary dictionary with keys `commits`, `symbols`, `rendered`, and `cached`.
+        Summary dictionary with keys `commits`, `symbols`, `rendered`, `cached`,
+        `atlas_json`, and `atlas_html`.
 
     Raises:
         RuntimeError: If headless Chrome image rendering fails.
@@ -176,6 +181,8 @@ def run_sync(
     commits = list_commits(base, target)
     jobs: list[RenderJob] = []
     history_entries: list[dict[str, object]] = []
+    snapshots: list[RepoSnapshot] = []
+    deltas_list: list[list[SymbolDelta]] = []
     lineage: dict[tuple[str, str, str], dict[str, str]] = {}
 
     history_dir = out_dir / "history"
@@ -189,6 +196,8 @@ def run_sync(
         new_snap = build_repo_snapshot(commit.sha, src_root, tests_root, root_pkg)
         deltas = diff_snapshots(old_snap, new_snap)
         update_lineage(lineage, commit, deltas)
+        snapshots.append(new_snap)
+        deltas_list.append(deltas)
 
         touched_modules = {
             mod_name
@@ -447,6 +456,26 @@ def run_sync(
         sum(t.test_count for t in latest_snap.tests),
     )
 
+    # Optionally capture uncommitted working tree changes as a synthetic WORKTREE snapshot
+    worktree_snapshot: RepoSnapshot | None = None
+    worktree_deltas: list[SymbolDelta] | None = None
+    if include_worktree and get_head_info()[1]:
+        worktree_snapshot = build_repo_snapshot("WORKTREE", src_root, tests_root, root_pkg)
+        worktree_deltas = diff_snapshots(latest_snap, worktree_snapshot)
+
+    # Export canonical temporal AST JSON and self-contained interactive HTML cockpit
+    payload = build_atlas_payload(
+        commits,
+        snapshots,
+        deltas_list,
+        lineage,
+        repo_root=Path.cwd(),
+        worktree_snapshot=worktree_snapshot,
+        worktree_deltas=worktree_deltas,
+    )
+    write_atlas_json(payload, out_dir / "atlas_data.json")
+    build_atlas_html(payload, out_dir / "atlas.html")
+
     # Render queued Mermaid jobs via cache-aware batch renderer and save state
     rendered = 0
     cached = 0
@@ -459,6 +488,8 @@ def run_sync(
         "symbols": len(lineage),
         "rendered": rendered,
         "cached": cached,
+        "atlas_json": 1,
+        "atlas_html": 1,
     }
 
 
@@ -546,13 +577,44 @@ def run_diff_bundle(
         img_rels,
     )
 
+    # Export interactive two-snapshot cockpit bundle under out_dir/diff
+    base_commit = CommitInfo(
+        sha=base,
+        short_sha=base[:7] if len(base) >= 7 else base,
+        parent=None,
+        iso_date=f"base ({base})",
+        file_ts="base",
+        author="local",
+        subject=f"Base {base}",
+        body="",
+        refs=(),
+        changed_files=(),
+    )
+    diff_lineage: dict[tuple[str, str, str], dict[str, str]] = {}
+    update_lineage(diff_lineage, synth_commit, deltas)
+    diff_payload = build_atlas_payload(
+        [base_commit, synth_commit],
+        [old_snap, new_snap],
+        [[], deltas],
+        diff_lineage,
+        repo_root=Path.cwd(),
+    )
+    write_atlas_json(diff_payload, diff_dir / "atlas_data.json")
+    build_atlas_html(diff_payload, diff_dir / "atlas.html")
+
     # Render ad-hoc diff images (if enabled) and persist updated cache state
     rendered = 0
     cached = 0
     if emit_images and jobs:
         rendered, cached = render_jobs(jobs, cache, out_dir)
     _save_state(out_dir, cache, cache.get("head", target))
-    return {"deltas": len(deltas), "rendered": rendered, "cached": cached}
+    return {
+        "deltas": len(deltas),
+        "rendered": rendered,
+        "cached": cached,
+        "atlas_json": 1,
+        "atlas_html": 1,
+    }
 
 
 def run_watch(
@@ -564,6 +626,7 @@ def run_watch(
     root_pkg: str = "scx",
     formats: set[str] | None = None,
     emit_images: bool = True,
+    include_worktree: bool = True,
 ) -> None:
     """Poll Git `HEAD` continuously and trigger incremental sync when SHA advances.
 
@@ -577,6 +640,7 @@ def run_watch(
         root_pkg: Root Python package name.
         formats: Optional image format set forwarded to `run_sync`.
         emit_images: Whether to render Mermaid diagrams to image files.
+        include_worktree: Whether to include uncommitted changes when dirty.
     """
 
     # Poll HEAD continuously and trigger incremental sync whenever SHA advances
@@ -592,6 +656,7 @@ def run_watch(
                 root_pkg=root_pkg,
                 formats=formats,
                 emit_images=emit_images,
+                include_worktree=include_worktree,
                 force_rebuild=False,
             )
             print(
@@ -620,7 +685,9 @@ def install_post_commit_hook(repo_root: Path) -> Path:
     hooks_dir.mkdir(parents=True, exist_ok=True)
     hook_path = hooks_dir / "post-commit"
     marker = "# SCX_CODE_ATLAS_HOOK"
-    snippet = f"\n{marker}\npython3 scripts/run_code_atlas.py sync >/dev/null 2>&1 &\n"
+    snippet = (
+        f"\n{marker}\nuv run --no-sync python scripts/run_code_atlas.py sync >/dev/null 2>&1 &\n"
+    )
     if hook_path.exists():
         content = hook_path.read_text(encoding="utf-8")
         if marker in content:

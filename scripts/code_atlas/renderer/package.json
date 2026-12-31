@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "cytoscape": "^3.35.1",
+    "cytoscape-elk": "^2.4.0",
+    "d3": "^7.9.2",
+    "elkjs": "^0.12.2",
     "mermaid": "^11.4.1"
   }
 }

@@ -228,3 +228,38 @@ class Item:
 def test_format_filename_timestamp() -> None:
     """Verify Git ISO timestamp formatting produces filesystem-safe directory prefixes."""
     assert format_filename_timestamp("2026-12-30 23:47:39 -0300") == "2026-12-30 23-47-39"
+
+
+def test_write_master_readme_highlights_cockpit_and_json(tmp_path: Path) -> None:
+    """Verify master README links atlas.html, atlas_data.json, and uv run commands."""
+    from code_atlas.markdown_writers import write_master_readme
+
+    # Emit master README into a temporary directory
+    readme = tmp_path / "README.md"
+    write_master_readme(readme, "abc1234", commit_count=10, symbol_count=42, test_count=100)
+    content = readme.read_text(encoding="utf-8")
+
+    assert "[Interactive 4-Axis Blueprint Cockpit](atlas.html)" in content
+    assert "[Canonical Temporal AST JSON](atlas_data.json)" in content
+    assert "uv run --no-sync python scripts/run_code_atlas.py sync" in content
+    assert "uv run --no-sync python scripts/run_code_atlas.py rebuild" in content
+
+
+def test_cli_help_and_open_missing_file(tmp_path: Path) -> None:
+    """Verify Typer CLI exposes expected subcommands and errors cleanly if atlas.html is absent."""
+    from typer.testing import CliRunner
+
+    import run_code_atlas
+
+    runner = CliRunner()
+
+    # Check top-level help lists migrated subcommands without argparse text
+    help_result = runner.invoke(run_code_atlas.app, ["--help"])
+    assert help_result.exit_code == 0
+    for cmd in ("sync", "rebuild", "diff", "open", "watch", "install-hook"):
+        assert cmd in help_result.output
+
+    # Check open exits non-zero when atlas.html does not exist yet
+    open_result = runner.invoke(run_code_atlas.app, ["open", "--out-dir", str(tmp_path)])
+    assert open_result.exit_code == 1
+    assert "Missing cockpit file" in open_result.output

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>__ATLAS_TITLE__</title>
+  <style>
+/*__ATLAS_CSS__*/
+  </style>
+</head>
+<body>
+  <div id="live-status" class="visually-hidden" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Axis T: Global Time Bar -->
+    <header class="topbar" aria-label="Atlas timeline and controls">
+      <div class="topbar-row topbar-primary">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">SCX</span>
+          <h1 class="brand-title" id="atlas-title">Code Atlas</h1>
+        </div>
+
+        <div class="time-controls" aria-label="Commit timeline navigation">
+          <button type="button" class="btn btn-icon" id="btn-prev-commit" aria-label="Previous commit">←</button>
+          <button type="button" class="btn btn-icon" id="btn-play-toggle" aria-pressed="false" aria-label="Play commit evolution">▶</button>
+          <button type="button" class="btn btn-icon" id="btn-next-commit" aria-label="Next commit">→</button>
+
+          <label for="time-slider" class="visually-hidden">Commit snapshot</label>
+          <input type="range" id="time-slider" class="time-slider" min="0" max="0" step="1" value="0">
+        </div>
+
+        <div class="topbar-actions">
+          <div class="segmented" role="group" aria-label="Comparison mode">
+            <button type="button" class="seg-btn" id="mode-snapshot" aria-pressed="true">Snapshot</button>
+            <button type="button" class="seg-btn" id="mode-diff" aria-pressed="false">Diff A ↔ B</button>
+          </div>
+
+          <button type="button" class="btn btn-search" id="btn-open-search" aria-label="Search atlas symbols">
+            <span>Search</span>
+            <kbd class="kbd">Ctrl+K</kbd>
+          </button>
+
+          <button type="button" class="btn" id="btn-export-svg">Export SVG</button>
+          <button type="button" class="btn" id="btn-export-png">Export PNG (2x)</button>
+        </div>
+      </div>
+
+      <div class="topbar-row topbar-secondary">
+        <div class="commit-summary" id="commit-summary" aria-label="Active commit summary">
+          <span class="pill pill-dark" id="commit-index-badge">0 / 0</span>
+          <span class="commit-ts" id="commit-ts"></span>
+          <code class="pill pill-slate" id="commit-sha"></code>
+          <span class="commit-subject" id="commit-subject"></span>
+          <span class="commit-refs" id="commit-refs"></span>
+          <span class="commit-delta" id="commit-delta"></span>
+        </div>
+
+        <div class="diff-pickers" id="diff-pickers" hidden>
+          <label for="diff-base-select" class="inline-label">Base A</label>
+          <select id="diff-base-select" class="select-input"></select>
+          <span class="diff-arrow" aria-hidden="true">→</span>
+          <label for="diff-target-select" class="inline-label">Target B</label>
+          <select id="diff-target-select" class="select-input"></select>
+          <span class="pill pill-amber" id="diff-summary-badge">+0 / ~0 / -0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Projection Tabs + Axis L (Analytical Lens) -->
+    <nav class="axis-bar" aria-label="Projection and lens controls">
+      <div class="tablist" role="tablist" aria-label="Atlas projections">
+        <button type="button" role="tab" id="tab-graph" aria-selected="true" tabindex="0" data-panel="panel-graph">Blueprint Graph</button>
+        <button type="button" role="tab" id="tab-treemap" aria-selected="false" tabindex="-1" data-panel="panel-treemap">Treemap</button>
+        <button type="button" role="tab" id="tab-dsm" aria-selected="false" tabindex="-1" data-panel="panel-dsm">DSM Matrix</button>
+        <button type="button" role="tab" id="tab-tree" aria-selected="false" tabindex="-1" data-panel="panel-tree">Forest-to-Leaf Tree</button>
+        <button type="button" role="tab" id="tab-analytics" aria-selected="false" tabindex="-1" data-panel="panel-analytics">Analytics &amp; Lineage</button>
+      </div>
+
+      <div class="lens-controls">
+        <label for="lens-select" class="inline-label">Lens</label>
+        <select id="lens-select" class="select-input">
+          <option value="architecture">Architecture</option>
+          <option value="diff">Diff (+/~/-)</option>
+          <option value="hotspots">Hotspots (Churn × CC)</option>
+          <option value="quality">Quality (Tests &amp; Docs)</option>
+          <option value="adr">ADR / SPEC</option>
+        </select>
+
+        <label for="adr-select" class="inline-label" id="adr-select-label" hidden>Ref</label>
+        <select id="adr-select" class="select-input" hidden></select>
+
+        <button type="button" class="btn btn-sm" id="btn-toggle-inspector" aria-expanded="true" aria-controls="inspector">
+          Inspector
+        </button>
+      </div>
+    </nav>
+
+    <!-- Center Stage + Right-Hand Zoom-4 Leaf Inspector -->
+    <div class="workspace">
+      <main class="stage" id="stage">
+        <!-- Tab 1: Blueprint Graph -->
+        <section id="panel-graph" role="tabpanel" aria-labelledby="tab-graph" class="tabpanel">
+          <div class="panel-inner">
+            <div class="subbar">
+              <div class="segmented" role="group" aria-label="Semantic zoom level">
+                <button type="button" class="seg-btn zoom-btn" data-zoom="0" aria-pressed="true">Z0 Contexts</button>
+                <button type="button" class="seg-btn zoom-btn" data-zoom="1" aria-pressed="false">Z1 Modules</button>
+                <button type="button" class="seg-btn zoom-btn" data-zoom="2" aria-pressed="false">Z2 Classes</button>
+                <button type="button" class="seg-btn zoom-btn" data-zoom="3" aria-pressed="false">Z3 Call Graph</button>
+              </div>
+
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-show-stubs" checked>
+                <span>Show Stubs</span>
+              </label>
+
+              <div class="breadcrumb" id="graph-breadcrumb" aria-label="Semantic zoom breadcrumb"></div>
+
+              <div class="canvas-controls">
+                <span class="pill pill-slate" id="graph-zoom-pct">100%</span>
+                <button type="button" class="btn btn-sm btn-icon" id="btn-zoom-out" aria-label="Zoom out">−</button>
+                <button type="button" class="btn btn-sm btn-icon" id="btn-zoom-in" aria-label="Zoom in">+</button>
+                <button type="button" class="btn btn-sm" id="btn-zoom-fit">Fit</button>
+              </div>
+            </div>
+
+            <div class="canvas-frame blueprint-bg" id="graph-frame">
+              <div id="cy-container" class="cy-container" role="img" aria-label="Blueprint architecture graph"></div>
+              <div class="canvas-hint" id="canvas-hint">Drag to pan · Wheel to zoom · Double-click node to drill down</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Treemap -->
+        <section id="panel-treemap" role="tabpanel" aria-labelledby="tab-treemap" class="tabpanel" hidden>
+          <div class="panel-inner">
+            <div class="subbar">
+              <div class="segmented" role="group" aria-label="Treemap size metric">
+                <button type="button" class="seg-btn tm-metric-btn" data-metric="loc" aria-pressed="true">LOC</button>
+                <button type="button" class="seg-btn tm-metric-btn" data-metric="cc" aria-pressed="false">Complexity (CC)</button>
+                <button type="button" class="seg-btn tm-metric-btn" data-metric="symbols" aria-pressed="false">Symbols</button>
+              </div>
+              <div class="breadcrumb" id="treemap-breadcrumb" aria-label="Treemap scope breadcrumb"></div>
+              <div class="legend-strip" id="treemap-legend"></div>
+            </div>
+
+            <div class="canvas-frame blueprint-bg" id="treemap-frame">
+              <svg id="treemap-svg" class="atlas-svg" role="img" aria-label="Zoomable squarified treemap"></svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: DSM Matrix -->
+        <section id="panel-dsm" role="tabpanel" aria-labelledby="tab-dsm" class="tabpanel" hidden>
+          <div class="panel-inner">
+            <div class="subbar">
+              <div class="segmented" role="group" aria-label="DSM scope">
+                <button type="button" class="seg-btn dsm-scope-btn" data-scope="contexts" aria-pressed="true">Contexts</button>
+                <button type="button" class="seg-btn dsm-scope-btn" data-scope="modules" aria-pressed="false">Modules</button>
+              </div>
+              <span class="subbar-note" id="dsm-info">Rows import Columns · Hover for crosshairs · Click cell to inspect</span>
+            </div>
+
+            <div class="scroll-frame blueprint-bg" id="dsm-frame">
+              <svg id="dsm-svg" class="atlas-svg dsm-svg" role="img" aria-label="Dependency structure matrix"></svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Forest-to-Leaf Tree -->
+        <section id="panel-tree" role="tabpanel" aria-labelledby="tab-tree" class="tabpanel" hidden>
+          <div class="panel-inner">
+            <div class="subbar">
+              <label for="tree-filter" class="visually-hidden">Filter tree items</label>
+              <input type="search" id="tree-filter" class="text-input" placeholder="Filter contexts, modules, classes, methods...">
+              <button type="button" class="btn btn-sm" id="btn-tree-expand">Expand All</button>
+              <button type="button" class="btn btn-sm" id="btn-tree-collapse">Collapse All</button>
+              <span class="pill pill-slate" id="tree-count">0 items</span>
+            </div>
+
+            <div class="scroll-frame tree-frame" id="tree-container"></div>
+          </div>
+        </section>
+
+        <!-- Tab 5: Analytics & Lineage -->
+        <section id="panel-analytics" role="tabpanel" aria-labelledby="tab-analytics" class="tabpanel" hidden>
+          <div class="panel-inner analytics-scroll">
+            <div class="analytics-grid">
+              <section class="card analytics-card" aria-labelledby="evolution-heading">
+                <div class="card-header">
+                  <h2 id="evolution-heading" class="card-title">Evolution Across Commits</h2>
+                  <span class="card-subtitle">Symbols (bars) · Tests (mint) · LOC (blue) — click bar to jump</span>
+                </div>
+                <svg id="evolution-svg" class="chart-svg" role="img" aria-label="Repository evolution chart"></svg>
+              </section>
+
+              <section class="card analytics-card" aria-labelledby="hotspot-heading">
+                <div class="card-header">
+                  <h2 id="hotspot-heading" class="card-title">Hotspot Scatter</h2>
+                  <span class="card-subtitle">Churn (X) vs Max CC (Y) · Bubble size = LOC — click bubble</span>
+                </div>
+                <svg id="hotspot-svg" class="chart-svg" role="img" aria-label="Module hotspot scatter plot"></svg>
+              </section>
+            </div>
+
+            <section class="card lineage-card" aria-labelledby="lineage-heading">
+              <div class="card-header">
+                <h2 id="lineage-heading" class="card-title">Symbol Lineage Ledger</h2>
+                <div class="lineage-filters">
+                  <label for="lineage-filter" class="visually-hidden">Filter symbol lineage</label>
+                  <input type="search" id="lineage-filter" class="text-input" placeholder="Filter module, symbol, summary...">
+                  <label for="lineage-state-filter" class="visually-hidden">Filter by lineage state</label>
+                  <select id="lineage-state-filter" class="select-input">
+                    <option value="all">All states</option>
+                    <option value="active">Active</option>
+                    <option value="modified">Modified</option>
+                    <option value="removed">Removed</option>
+                  </select>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table id="lineage-table" class="data-table">
+                  <caption class="visually-hidden">Tracked symbol lineage across repository commits</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Module</th>
+                      <th scope="col">Kind</th>
+                      <th scope="col">Symbol</th>
+                      <th scope="col">State</th>
+                      <th scope="col">Created</th>
+                      <th scope="col">Last Change</th>
+                      <th scope="col">Summary</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lineage-tbody"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <!-- Axis F: Collapsible Right-Hand Zoom-4 Leaf Inspector -->
+      <aside class="inspector" id="inspector" aria-label="Leaf inspector">
+        <div class="inspector-header">
+          <h2 class="inspector-title">Leaf Inspector</h2>
+          <button type="button" class="btn btn-sm btn-icon" id="btn-close-inspector" aria-label="Collapse inspector">×</button>
+        </div>
+        <div class="inspector-body" id="inspector-body">
+          <div class="empty-state">
+            <p class="empty-title">Select a node or symbol</p>
+            <p class="empty-copy">Click any Context, Module, Class, Method, or Function across Blueprint Graph, Treemap, DSM Matrix, Tree, or Lineage to inspect its contracts, blast radius, commit history, and source code.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Native Modal Dialog for Quick Search (Ctrl+K / /) -->
+  <dialog id="search-dialog" class="search-dialog" closedby="any" aria-labelledby="search-dialog-title">
+    <div class="search-dialog-shell">
+      <div class="search-dialog-header">
+        <h1 id="search-dialog-title" class="search-dialog-title">Quick Search</h1>
+        <form method="dialog">
+          <button type="submit" class="btn btn-sm" aria-label="Close search dialog">Esc</button>
+        </form>
+      </div>
+      <label for="search-input" class="visually-hidden">Search contexts, modules, classes, methods, functions, and ADR or SPEC references</label>
+      <input type="search" id="search-input" class="search-input" placeholder="Search contexts, modules, classes, methods, ADR/SPEC refs..." autocomplete="off" autofocus>
+      <ul id="search-results" class="search-results" role="listbox" aria-label="Search results"></ul>
+    </div>
+  </dialog>
+
+  <script id="atlas-data" type="application/json">__ATLAS_DATA_JSON__</script>
+  <script>
+/*__ATLAS_VENDOR_JS__*/
+  </script>
+  <script>
+/*__ATLAS_JS__*/
+  </script>
+</body>
+</html>

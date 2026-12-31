@@ -1,17 +1,10 @@
-# SCX Strategic Overview (`613aeba`)
+# SCX Strategic Overview (`f25b0f5`)
 
-Commits tracked: `13` | ADRs: `2` | Specs: `1` | Total tests: `49`
+Commits tracked: `14` | ADRs: `2` | Specs: `1` | Total tests: `49`
 
 ## Hub-and-Spoke Context Health
 
 Green boxes represent contexts with implemented symbols; gray boxes are scaffolds.
-
-![Hub-and-Spoke Context Health](images/01_strategic_contexts.jpg)
-
-Vector image: [01_strategic_contexts.svg](images/01_strategic_contexts.svg)
-
-<details>
-<summary>Mermaid source</summary>
 
 ```mermaid
 flowchart TD
@@ -23,7 +16,7 @@ flowchart TD
     classDef stub fill:#f8fafc,stroke:#94a3b8,stroke-dasharray:4 3,color:#475569
     subgraph zone_Kernel___Contracts["Kernel & Contracts"]
         ctx_contracts["<b>contracts</b><br/><span style='font-size:11px;opacity:0.78'>2 files • 0c 0fn 0m • 10 LOC</span>"]:::stub
-        ctx_shared_kernel["<b>shared_kernel</b><br/><span style='font-size:11px;opacity:0.78'>8 files • 9c 2fn 23m • 341 LOC</span>"]:::kernel
+        ctx_shared_kernel["<b>shared_kernel</b><br/><span style='font-size:11px;opacity:0.78'>8 files • 9c 2fn 23m • 560 LOC</span>"]:::kernel
     end
     subgraph zone_Bounded_Contexts["Bounded Contexts"]
         ctx_compliance["<b>compliance</b><br/><span style='font-size:11px;opacity:0.78'>4 files • 0c 0fn 0m • 12 LOC</span>"]:::stub
@@ -42,22 +35,13 @@ flowchart TD
         ctx_pes_export["<b>pes_export</b><br/><span style='font-size:11px;opacity:0.78'>1 files • 0c 0fn 0m • 3 LOC</span>"]:::stub
     end
     subgraph zone_Runtime_Shell["Runtime Shell"]
-        ctx_config["<b>config</b><br/><span style='font-size:11px;opacity:0.78'>1 files • 1c 0fn 0m • 24 LOC</span>"]:::runtime
+        ctx_config["<b>config</b><br/><span style='font-size:11px;opacity:0.78'>1 files • 1c 0fn 0m • 44 LOC</span>"]:::runtime
         ctx_presentation["<b>presentation</b><br/><span style='font-size:11px;opacity:0.78'>1 files • 0c 0fn 0m • 3 LOC</span>"]:::stub
         ctx_scx["<b>scx</b><br/><span style='font-size:11px;opacity:0.78'>1 files • 0c 0fn 0m • 9 LOC</span>"]:::stub
     end
 ```
 
-</details>
-
 ## Evolution Timeline
-
-![Evolution Timeline](images/02_evolution_timeline.jpg)
-
-Vector image: [02_evolution_timeline.svg](images/02_evolution_timeline.svg)
-
-<details>
-<summary>Mermaid source</summary>
 
 ```mermaid
 flowchart LR
@@ -90,29 +74,20 @@ flowchart LR
     c_ba69b8b --> c_e11da50
     c_613aeba["<b>613aeba • 2026-12-30 23-53-49</b><br/><span style='font-size:11px;opacity:0.78'>test(shared_kernel): anchor Val... (+0/~0/-0)</span>"]:::test
     c_e11da50 --> c_613aeba
+    c_f25b0f5["<b>f25b0f5 • 2026-12-31 11-03-31</b><br/><span style='font-size:11px;opacity:0.78'>feat: initialize code_atlas mod... (+0/~21/-0)</span>"]:::feat
+    c_613aeba --> c_f25b0f5
 ```
 
-</details>
-
 ## Codebase Growth
-
-![Codebase Growth](images/03_codebase_growth.jpg)
-
-Vector image: [03_codebase_growth.svg](images/03_codebase_growth.svg)
-
-<details>
-<summary>Mermaid source</summary>
 
 ```mermaid
 xychart-beta
     title "Codebase Evolution (Symbols vs Tests)"
-    x-axis ["5c2e9ca", "683932b", "d89b436", "78fc088", "9562379", "d62529d", "72426f5", "1e35b64", "6e053dd", "a4171a1", "ba69b8b", "e11da50", "613aeba"]
+    x-axis ["5c2e9ca", "683932b", "d89b436", "78fc088", "9562379", "d62529d", "72426f5", "1e35b64", "6e053dd", "a4171a1", "ba69b8b", "e11da50", "613aeba", "f25b0f5"]
     y-axis "Count" 0 --> 61
-    bar [0, 1, 1, 1, 1, 1, 1, 1, 1, 28, 37, 36, 36]
-    line [0, 3, 3, 3, 3, 4, 4, 4, 5, 26, 46, 49, 49]
+    bar [0, 1, 1, 1, 1, 1, 1, 1, 1, 28, 37, 36, 36, 36]
+    line [0, 3, 3, 3, 3, 4, 4, 4, 5, 26, 46, 49, 49, 49]
 ```
-
-</details>
 
 ## Bounded Context Readiness Matrix
 
@@ -120,7 +95,7 @@ xychart-beta
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `compendium_export` | `1` | `0` | `0` | `0` | `0` | `3` | `scaffold` |
 | `compliance` | `4` | `0` | `0` | `0` | `0` | `12` | `scaffold` |
-| `config` | `1` | `1` | `1` | `0` | `0` | `24` | `implemented` |
+| `config` | `1` | `1` | `1` | `0` | `0` | `44` | `implemented` |
 | `contracts` | `2` | `0` | `0` | `0` | `0` | `10` | `scaffold` |
 | `discovery` | `4` | `0` | `0` | `0` | `0` | `12` | `scaffold` |
 | `domain_profile` | `4` | `0` | `0` | `0` | `0` | `12` | `scaffold` |
@@ -132,7 +107,7 @@ xychart-beta
 | `production` | `4` | `0` | `0` | `0` | `0` | `12` | `scaffold` |
 | `reasoning` | `4` | `0` | `0` | `0` | `0` | `12` | `scaffold` |
 | `scx` | `1` | `0` | `0` | `0` | `0` | `9` | `scaffold` |
-| `shared_kernel` | `8` | `7` | `9` | `23` | `2` | `341` | `implemented` |
+| `shared_kernel` | `8` | `7` | `9` | `23` | `2` | `560` | `implemented` |
 | `synthesis` | `4` | `0` | `0` | `0` | `0` | `12` | `scaffold` |
 | `taxonomy` | `4` | `0` | `0` | `0` | `0` | `12` | `scaffold` |
 
