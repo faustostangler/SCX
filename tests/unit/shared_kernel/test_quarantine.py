@@ -125,11 +125,14 @@ class TestQuarantineRecordValidation:
         ["", " ", "   ", "\t\n", " leading", "trailing ", " both ", "\tval", "val\n"],
     )
     def test_rejects_blank_or_padded_string_fields(self, field_name: str, bad_value: str) -> None:
-        with pytest.raises(ValueError, match=field_name):
+        with pytest.raises(
+            ValueError,
+            match=rf"^{field_name} must be a non-empty trimmed string$",
+        ):
             _build_record_with_field(field_name, bad_value)
 
     def test_rejects_naive_recorded_at(self) -> None:
-        with pytest.raises(ValueError, match="recorded_at"):
+        with pytest.raises(ValueError, match=r"^recorded_at must be timezone-aware$"):
             QuarantineRecord(
                 gate_name="shacl",
                 artifact_id="art-1",
@@ -139,7 +142,7 @@ class TestQuarantineRecordValidation:
             )
 
     def test_rejects_null_utcoffset_tzinfo(self) -> None:
-        with pytest.raises(ValueError, match="recorded_at"):
+        with pytest.raises(ValueError, match=r"^recorded_at must be timezone-aware$"):
             QuarantineRecord(
                 gate_name="shacl",
                 artifact_id="art-1",
@@ -148,32 +151,32 @@ class TestQuarantineRecordValidation:
                 recorded_at=datetime(2026, 12, 30, 16, 0, tzinfo=_NullOffsetTzInfo()),
             )
 
-    @given(
-        gate_name=_trimmed_non_empty_text(),
-        artifact_id=_trimmed_non_empty_text(),
-        reason_code=_trimmed_non_empty_text(),
-        details=_trimmed_non_empty_text(),
-        offset_minutes=st.integers(min_value=-12 * 60, max_value=14 * 60),
+
+@given(
+    gate_name=_trimmed_non_empty_text(),
+    artifact_id=_trimmed_non_empty_text(),
+    reason_code=_trimmed_non_empty_text(),
+    details=_trimmed_non_empty_text(),
+    offset_minutes=st.integers(min_value=-12 * 60, max_value=14 * 60),
+)
+def test_property_valid_records_succeed(
+    gate_name: str,
+    artifact_id: str,
+    reason_code: str,
+    details: str,
+    offset_minutes: int,
+) -> None:
+    tz = timezone(timedelta(minutes=offset_minutes))
+    recorded = datetime(2026, 12, 30, 10, 0, tzinfo=tz)
+    record = QuarantineRecord(
+        gate_name=gate_name,
+        artifact_id=artifact_id,
+        reason_code=reason_code,
+        details=details,
+        recorded_at=recorded,
     )
-    def test_property_valid_records_succeed(
-        self,
-        gate_name: str,
-        artifact_id: str,
-        reason_code: str,
-        details: str,
-        offset_minutes: int,
-    ) -> None:
-        tz = timezone(timedelta(minutes=offset_minutes))
-        recorded = datetime(2026, 12, 30, 10, 0, tzinfo=tz)
-        record = QuarantineRecord(
-            gate_name=gate_name,
-            artifact_id=artifact_id,
-            reason_code=reason_code,
-            details=details,
-            recorded_at=recorded,
-        )
-        assert record.gate_name == gate_name
-        assert record.artifact_id == artifact_id
-        assert record.reason_code == reason_code
-        assert record.details == details
-        assert record.recorded_at == recorded
+    assert record.gate_name == gate_name
+    assert record.artifact_id == artifact_id
+    assert record.reason_code == reason_code
+    assert record.details == details
+    assert record.recorded_at == recorded

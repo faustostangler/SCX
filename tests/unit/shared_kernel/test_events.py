@@ -155,7 +155,10 @@ class TestEventEnvelopeValidation:
         ["", " ", "   ", "\t\n", " leading", "trailing ", " both ", "\tval", "val\n"],
     )
     def test_rejects_blank_or_padded_string_fields(self, field_name: str, bad_value: str) -> None:
-        with pytest.raises(ValueError, match=field_name):
+        with pytest.raises(
+            ValueError,
+            match=rf"^{field_name} must be a non-empty trimmed string$",
+        ):
             _build_envelope_with_field(field_name, bad_value)
 
     @pytest.mark.parametrize(
@@ -182,47 +185,50 @@ class TestEventEnvelopeValidation:
         ],
     )
     def test_rejects_invalid_schema_version(self, bad_version: str) -> None:
-        with pytest.raises(ValueError, match="schema_version"):
+        with pytest.raises(
+            ValueError,
+            match=r"^schema_version must match ASCII major\.minor or major\.minor\.patch$",
+        ):
             _build_envelope(schema_version=bad_version)
 
     def test_rejects_naive_occurred_at(self) -> None:
-        with pytest.raises(ValueError, match="occurred_at"):
+        with pytest.raises(ValueError, match=r"^occurred_at must be timezone-aware$"):
             _build_envelope(occurred_at=datetime(2026, 12, 30, 14, 30))
 
     def test_rejects_null_utcoffset_tzinfo(self) -> None:
-        with pytest.raises(ValueError, match="occurred_at"):
+        with pytest.raises(ValueError, match=r"^occurred_at must be timezone-aware$"):
             _build_envelope(occurred_at=datetime(2026, 12, 30, 14, 30, tzinfo=_NullOffsetTzInfo()))
 
-    @given(
-        event_id=_trimmed_non_empty_text(),
-        event_type=_trimmed_non_empty_text(),
-        schema_version=_valid_schema_version(),
-        offset_minutes=st.integers(min_value=-12 * 60, max_value=14 * 60),
-        trace_id=_trimmed_non_empty_text(),
-        idempotency_key=_trimmed_non_empty_text(),
-        payload=st.integers(),
+
+@given(
+    event_id=_trimmed_non_empty_text(),
+    event_type=_trimmed_non_empty_text(),
+    schema_version=_valid_schema_version(),
+    offset_minutes=st.integers(min_value=-12 * 60, max_value=14 * 60),
+    trace_id=_trimmed_non_empty_text(),
+    idempotency_key=_trimmed_non_empty_text(),
+    payload=st.integers(),
+)
+def test_property_valid_envelopes_round_trip(
+    event_id: str,
+    event_type: str,
+    schema_version: str,
+    offset_minutes: int,
+    trace_id: str,
+    idempotency_key: str,
+    payload: int,
+) -> None:
+    tz = timezone(timedelta(minutes=offset_minutes))
+    occurred = datetime(2026, 12, 30, 10, 0, tzinfo=tz)
+    envelope = EventEnvelope(
+        event_id=event_id,
+        event_type=event_type,
+        schema_version=schema_version,
+        occurred_at=occurred,
+        trace_id=trace_id,
+        idempotency_key=idempotency_key,
+        payload=payload,
     )
-    def test_property_valid_envelopes_round_trip(
-        self,
-        event_id: str,
-        event_type: str,
-        schema_version: str,
-        offset_minutes: int,
-        trace_id: str,
-        idempotency_key: str,
-        payload: int,
-    ) -> None:
-        tz = timezone(timedelta(minutes=offset_minutes))
-        occurred = datetime(2026, 12, 30, 10, 0, tzinfo=tz)
-        envelope = EventEnvelope(
-            event_id=event_id,
-            event_type=event_type,
-            schema_version=schema_version,
-            occurred_at=occurred,
-            trace_id=trace_id,
-            idempotency_key=idempotency_key,
-            payload=payload,
-        )
-        assert envelope.payload == payload
-        assert envelope.occurred_at == occurred
-        assert envelope.schema_version == schema_version
+    assert envelope.payload == payload
+    assert envelope.occurred_at == occurred
+    assert envelope.schema_version == schema_version

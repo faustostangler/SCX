@@ -62,7 +62,7 @@ def test_domain_profile_id_accepts_valid_slugs(slug: str) -> None:
 def test_domain_profile_id_rejects_invalid_slugs(slug: str) -> None:
     with pytest.raises(
         ValueError,
-        match=r"DomainProfileId must match \[a-z\]\[a-z0-9_-\]\{1,63\} \(ASCII\)",
+        match=r"^DomainProfileId must match \[a-z\]\[a-z0-9_-\]\{1,63\} \(ASCII\)$",
     ):
         DomainProfileId(slug)
 
@@ -76,7 +76,7 @@ def test_property_domain_profile_id_matches_ascii_regex(candidate: str) -> None:
     else:
         with pytest.raises(
             ValueError,
-            match=r"DomainProfileId must match \[a-z\]\[a-z0-9_-\]\{1,63\} \(ASCII\)",
+            match=r"^DomainProfileId must match \[a-z\]\[a-z0-9_-\]\{1,63\} \(ASCII\)$",
         ):
             DomainProfileId(candidate)
 

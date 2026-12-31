@@ -39,25 +39,24 @@ class TestSourceTier:
     ) -> None:
         assert left.outranks(right) is expected
 
-    @given(
-        a=st.sampled_from(list(SourceTier)),
-        b=st.sampled_from(list(SourceTier)),
-        c=st.sampled_from(list(SourceTier)),
-    )
-    def test_outranks_strict_total_order_laws(
-        self, a: SourceTier, b: SourceTier, c: SourceTier
-    ) -> None:
-        # Irreflexivity
-        assert a.outranks(a) is False
-        # Asymmetry
-        if a.outranks(b):
-            assert b.outranks(a) is False
-        # Transitivity
-        if a.outranks(b) and b.outranks(c):
-            assert a.outranks(c) is True
-        # Connectedness for distinct tiers
-        if a != b:
-            assert a.outranks(b) or b.outranks(a)
+
+@given(
+    a=st.sampled_from(list(SourceTier)),
+    b=st.sampled_from(list(SourceTier)),
+    c=st.sampled_from(list(SourceTier)),
+)
+def test_outranks_strict_total_order_laws(a: SourceTier, b: SourceTier, c: SourceTier) -> None:
+    # Irreflexivity
+    assert a.outranks(a) is False
+    # Asymmetry
+    if a.outranks(b):
+        assert b.outranks(a) is False
+    # Transitivity
+    if a.outranks(b) and b.outranks(c):
+        assert a.outranks(c) is True
+    # Connectedness for distinct tiers
+    if a != b:
+        assert a.outranks(b) or b.outranks(a)
 
 
 class TestProvenanceTag:

@@ -44,7 +44,7 @@ def test_content_hash_accepts_lowercase_64_ascii_hex() -> None:
 def test_content_hash_rejects_invalid_strings(raw: str) -> None:
     with pytest.raises(
         ValueError,
-        match="ContentHash must be 64 lowercase ASCII hexadecimal characters",
+        match=r"^ContentHash must be 64 lowercase ASCII hexadecimal characters$",
     ):
         ContentHash(raw)
 
@@ -70,7 +70,7 @@ def test_content_hash_from_bytes_matches_sha256() -> None:
 def test_content_hash_from_parts_is_injective_and_rejects_empty() -> None:
     with pytest.raises(
         ValueError,
-        match=r"ContentHash\.from_parts\(\) requires at least one part",
+        match=r"^ContentHash\.from_parts\(\) requires at least one part$",
     ):
         ContentHash.from_parts()
 
