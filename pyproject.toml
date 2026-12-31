@@ -72,8 +72,9 @@ show_missing = true
 skip_empty = true
 
 [tool.mutmut]
-paths_to_mutate = [
+source_paths = [
     "src/scx/shared_kernel",
+    "src/scx/contracts/epistemic",
     "src/scx/domain_profile/domain",
     "src/scx/domain_profile/application",
     "src/scx/compliance/domain",
@@ -95,7 +96,7 @@ paths_to_mutate = [
     "src/scx/reasoning/domain",
     "src/scx/reasoning/application",
 ]
-tests_dir = ["tests/unit", "tests/contracts"]
+pytest_add_cli_args_test_selection = ["tests/unit", "tests/contracts"]
 
 [tool.importlinter]
 root_package = "scx"
@@ -213,6 +214,40 @@ modules = [
 name = "Shared Kernel purity — zero imports from contexts, exporters, presentation, or config"
 type = "forbidden"
 source_modules = ["scx.shared_kernel"]
+forbidden_modules = [
+    "scx.domain_profile",
+    "scx.compliance",
+    "scx.discovery",
+    "scx.ingestion",
+    "scx.taxonomy",
+    "scx.synthesis",
+    "scx.ontology",
+    "scx.pedagogy",
+    "scx.production",
+    "scx.reasoning",
+    "scx.pes_export",
+    "scx.compendium_export",
+    "scx.contracts",
+    "scx.presentation",
+    "scx.config",
+    "pydantic_settings",
+]
+
+[[tool.importlinter.contracts]]
+name = "Scoped epistemic_contracts access: restricted to ingestion, synthesis, ontology, and reasoning"
+type = "protected"
+protected_modules = ["scx.contracts.epistemic"]
+allowed_importers = [
+    "scx.ingestion",
+    "scx.synthesis",
+    "scx.ontology",
+    "scx.reasoning",
+]
+
+[[tool.importlinter.contracts]]
+name = "Epistemic contracts purity: zero imports from contexts, exporters, presentation, or config"
+type = "forbidden"
+source_modules = ["scx.contracts.epistemic"]
 forbidden_modules = [
     "scx.domain_profile",
     "scx.compliance",

@@ -25,6 +25,15 @@ THIN_EXPORTERS: tuple[str, ...] = (
     "compendium_export",
 )
 
+AUTHORIZED_EPISTEMIC_IMPORTERS: frozenset[str] = frozenset(
+    {
+        "ingestion",
+        "synthesis",
+        "ontology",
+        "reasoning",
+    }
+)
+
 FORBIDDEN_DOMAIN_ROOTS: frozenset[str] = frozenset(
     {
         "httpx",
@@ -76,6 +85,12 @@ def test_expected_greenfield_packages_exist_and_no_obsolete_dirs_remain() -> Non
     for exporter in THIN_EXPORTERS:
         exp_init = SRC_ROOT / exporter / "__init__.py"
         assert exp_init.is_file(), f"Missing thin exporter package: {exp_init}"
+    assert (SRC_ROOT / "contracts" / "__init__.py").is_file(), (
+        "Missing namespace package: src/scx/contracts/__init__.py"
+    )
+    assert (SRC_ROOT / "contracts" / "epistemic" / "__init__.py").is_file(), (
+        "Missing Published Language package: src/scx/contracts/epistemic/__init__.py"
+    )
 
 
 def test_no_src_prefix_imports_inside_src() -> None:
@@ -93,6 +108,7 @@ def test_context_domain_layers_and_shared_kernel_have_zero_framework_imports() -
     """Enforce Hexagonal core purity inside every Bounded Context and `shared_kernel`."""
     core_dirs = [
         SRC_ROOT / "shared_kernel",
+        SRC_ROOT / "contracts" / "epistemic",
         *(SRC_ROOT / ctx / "domain" for ctx in BOUNDED_CONTEXTS),
     ]
     forbidden_internal = ("scx.presentation", "scx.config")
@@ -123,3 +139,40 @@ def test_context_application_layers_do_not_import_infrastructure_or_presentation
                     rel = py_file.relative_to(SRC_ROOT.parent.parent)
                     violations.append(f"{rel}: forbidden application import '{module_name}'")
     assert not violations, "Application boundary violations:\n" + "\n".join(violations)
+
+
+def _imports_epistemic_contracts(file_path: Path) -> bool:
+    tree = ast.parse(file_path.read_text(encoding="utf-8"), filename=str(file_path))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "scx.contracts.epistemic" or alias.name.startswith(
+                    "scx.contracts.epistemic."
+                ):
+                    return True
+        elif isinstance(node, ast.ImportFrom) and node.module is not None:
+            if node.module == "scx.contracts.epistemic" or node.module.startswith(
+                "scx.contracts.epistemic."
+            ):
+                return True
+            if node.module == "scx.contracts" and any(
+                alias.name == "epistemic" for alias in node.names
+            ):
+                return True
+    return False
+
+
+def test_epistemic_contracts_only_imported_by_authorized_contexts() -> None:
+    """Restrict `scx.contracts.epistemic` imports strictly to authorized contexts."""
+    violations: list[str] = []
+    for py_file in _iter_python_files(SRC_ROOT):
+        rel_to_pkg = py_file.relative_to(SRC_ROOT)
+        parts = rel_to_pkg.parts
+        if parts[0] in AUTHORIZED_EPISTEMIC_IMPORTERS:
+            continue
+        if len(parts) >= 2 and parts[0] == "contracts" and parts[1] == "epistemic":
+            continue
+        if _imports_epistemic_contracts(py_file):
+            rel = py_file.relative_to(SRC_ROOT.parent.parent)
+            violations.append(f"{rel}: unauthorized import of scx.contracts.epistemic")
+    assert not violations, "Epistemic contracts access violations:\n" + "\n".join(violations)
