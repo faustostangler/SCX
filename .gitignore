@@ -56,3 +56,6 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Local Mermaid renderer dependencies (scripts/code_atlas/renderer)
+scripts/code_atlas/renderer/node_modules/

@@ -15,6 +15,8 @@ def require_trimmed_non_empty(value: str, field_name: str) -> None:
     Raises:
         ValueError: If the string is empty, whitespace-only, or padded with whitespace.
     """
+
+    # Reject empty strings or leading/trailing whitespace padding
     if not value or value != value.strip():
         raise ValueError(f"{field_name} must be a non-empty trimmed string")
 
@@ -29,5 +31,7 @@ def require_aware_datetime(value: datetime, field_name: str) -> None:
     Raises:
         ValueError: If tzinfo is missing or utcoffset() returns None.
     """
+
+    # Require an explicit timezone offset so timestamps remain unambiguous across zones
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError(f"{field_name} must be timezone-aware")

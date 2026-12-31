@@ -1,4 +1,10 @@
-"""Zero-dependency typed Result[T, E] error algebra for SCX."""
+"""Zero-dependency typed `Result[T, E]` error algebra for SCX.
+
+Exposes the immutable `Ok[T]` and `Err[E]` variants along with the PEP 695 union
+type alias `Result[T, E]` for explicit domain error propagation across Use Cases.
+Depends only on Python standard library typing and dataclasses, with no import
+side effects.
+"""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -7,7 +13,14 @@ from typing import Never
 
 @dataclass(frozen=True, slots=True)
 class Ok[T]:
-    """Success variant carrying a typed value."""
+    """Success variant of `Result[T, E]` carrying a typed value.
+
+    Frozen slotted generic value object representing a successful computation
+    that short-circuits `map_err` and transforms values through `map`.
+
+    Attributes:
+        value: Wrapped success payload of type `T`.
+    """
 
     value: T
 
@@ -24,11 +37,22 @@ class Ok[T]:
         return self.value
 
     def unwrap_err(self) -> Never:
-        """Raise ValueError because an Ok variant holds no error."""
+        """Raise `ValueError` unconditionally because an `Ok` variant holds no error.
+
+        Raises:
+            ValueError: Always raised with a representation of the wrapped value.
+        """
         raise ValueError(f"Called unwrap_err() on Ok({self.value!r})")
 
     def map[U](self, fn: Callable[[T], U]) -> "Ok[U]":
-        """Apply fn to the wrapped value and return a new Ok."""
+        """Apply `fn` to the wrapped value and return a new `Ok` variant.
+
+        Args:
+            fn: Pure transformation function receiving `self.value`.
+
+        Returns:
+            New `Ok[U]` wrapping `fn(self.value)`.
+        """
         return Ok(fn(self.value))
 
     def map_err[F](self, fn: Callable[[Never], F]) -> "Ok[T]":
@@ -38,7 +62,14 @@ class Ok[T]:
 
 @dataclass(frozen=True, slots=True)
 class Err[E]:
-    """Failure variant carrying a typed error."""
+    """Failure variant of `Result[T, E]` carrying a typed error.
+
+    Frozen slotted generic value object representing a failed computation that
+    short-circuits `map` and transforms errors through `map_err`.
+
+    Attributes:
+        error: Wrapped domain or infrastructure error of type `E`.
+    """
 
     error: E
 
@@ -51,7 +82,11 @@ class Err[E]:
         return True
 
     def unwrap(self) -> Never:
-        """Raise ValueError because an Err variant holds no success value."""
+        """Raise `ValueError` unconditionally because an `Err` variant holds no value.
+
+        Raises:
+            ValueError: Always raised with a representation of the wrapped error.
+        """
         raise ValueError(f"Called unwrap() on Err({self.error!r})")
 
     def unwrap_err(self) -> E:
@@ -63,7 +98,14 @@ class Err[E]:
         return self
 
     def map_err[F](self, fn: Callable[[E], F]) -> "Err[F]":
-        """Apply fn to the wrapped error and return a new Err."""
+        """Apply `fn` to the wrapped error and return a new `Err` variant.
+
+        Args:
+            fn: Pure error transformation function receiving `self.error`.
+
+        Returns:
+            New `Err[F]` wrapping `fn(self.error)`.
+        """
         return Err(fn(self.error))
 
 

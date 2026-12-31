@@ -37,8 +37,8 @@ packages = ["src/scx"]
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["src", "tests"]
-exclude = ["sandbox", "mutants", ".venv"]
+src = ["src", "tests", "scripts"]
+exclude = ["sandbox", "mutants", ".venv", "**/node_modules"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF", "PT"]
@@ -50,14 +50,20 @@ indent-style = "space"
 [tool.mypy]
 python_version = "3.12"
 strict = true
-mypy_path = "src"
+mypy_path = ["src", "scripts"]
 explicit_package_bases = true
 warn_unreachable = true
 warn_unused_ignores = true
-exclude = ["^sandbox/", "^mutants/"]
+exclude = ["^sandbox/", "^mutants/", "^scripts/code_atlas/renderer/node_modules/"]
+
+[tool.pyrefly]
+python-version = "3.12"
+search-path = ["src", "scripts"]
+project-includes = ["src", "tests", "scripts"]
+project-excludes = ["sandbox/**", "mutants/**", ".venv/**", "**/node_modules/**"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "scripts"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"

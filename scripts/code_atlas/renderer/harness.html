@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SCX Code Atlas Blueprint Renderer</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #f8fafc;
+        background-image:
+          linear-gradient(to right, #e8edf3 1px, transparent 1px),
+          linear-gradient(to bottom, #e8edf3 1px, transparent 1px);
+        background-size: 28px 28px;
+        overflow: hidden;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        color: #0f172a;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #frame {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 36px 44px 28px 44px;
+        min-width: 640px;
+      }
+
+      #header {
+        text-align: center;
+        margin-bottom: 26px;
+        max-width: 1200px;
+      }
+
+      #header.hidden {
+        display: none;
+      }
+
+      .title-row {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .title-icon {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+      }
+
+      #title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #0f172a;
+        line-height: 1.2;
+      }
+
+      #subtitle {
+        margin: 6px 0 0 0;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: #64748b;
+        line-height: 1.35;
+      }
+
+      #container {
+        display: inline-block;
+      }
+
+      #container svg {
+        display: block;
+        overflow: visible;
+      }
+
+      #footer {
+        margin-top: 22px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #94a3b8;
+      }
+
+      /* --- Blueprint SVG Styling Overrides --- */
+
+      /* Subgraphs / architectural zones */
+      #container svg .cluster rect {
+        rx: 14px !important;
+        ry: 14px !important;
+        fill: rgba(241, 245, 249, 0.72) !important;
+        stroke: #94a3b8 !important;
+        stroke-width: 1.5px !important;
+        stroke-dasharray: 6 4 !important;
+      }
+
+      #container svg .cluster-label {
+        font-weight: 700 !important;
+      }
+
+      #container svg .cluster-label foreignObject,
+      #container svg .edgeLabel foreignObject {
+        overflow: visible !important;
+      }
+
+      #container svg .cluster-label foreignObject > div {
+        display: inline-block !important;
+        white-space: nowrap !important;
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 7px !important;
+        padding: 3px 10px !important;
+        color: #1e293b !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.04em !important;
+        text-transform: uppercase !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.07) !important;
+      }
+
+      /* Flowchart cards with rounded corners and soft elevation */
+      #container svg .node rect,
+      #container svg .node polygon {
+        rx: 10px !important;
+        ry: 10px !important;
+        stroke-width: 1.6px !important;
+        filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.08));
+      }
+
+      #container svg .node .label {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+      }
+
+      /* Clean slate connectors & pill edge labels */
+      #container svg .edgePath path,
+      #container svg .flowchart-link {
+        stroke: #64748b !important;
+        stroke-width: 1.6px !important;
+      }
+
+      #container svg marker path {
+        fill: #64748b !important;
+        stroke: #64748b !important;
+      }
+
+      #container svg .edgeLabel .labelBkg {
+        display: inline-block !important;
+        white-space: nowrap !important;
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 999px !important;
+        padding: 1px 8px !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+      }
+
+      #container svg .edgeLabel span,
+      #container svg .edgeLabel p {
+        color: #334155 !important;
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        background: transparent !important;
+      }
+
+      /* ClassDiagram refined cards */
+      #container svg.classDiagram .node rect,
+      #container svg.classDiagram g.classGroup rect {
+        rx: 10px !important;
+        ry: 10px !important;
+        fill: #ffffff !important;
+        stroke: #3b82f6 !important;
+        stroke-width: 1.6px !important;
+        filter: drop-shadow(0 3px 7px rgba(15, 23, 42, 0.08));
+      }
+
+      #container svg.classDiagram .divider path,
+      #container svg.classDiagram line.divider {
+        stroke: #cbd5e1 !important;
+        stroke-width: 1px !important;
+      }
+
+      #container svg.classDiagram .relation {
+        stroke: #64748b !important;
+        stroke-width: 1.5px !important;
+      }
+    </style>
+    <script src="./node_modules/mermaid/dist/mermaid.min.js"></script>
+  </head>
+  <body>
+    <div id="frame">
+      <div id="header">
+        <div class="title-row">
+          <svg class="title-icon" viewBox="0 0 24 24" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" fill="#e0f2fe" stroke="#3b82f6" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" fill="#fef3c7" stroke="#f59e0b" />
+            <rect x="14" y="14" width="7" height="7" rx="1.5" fill="#dcfce7" stroke="#22c55e" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" fill="#f3e8ff" stroke="#a855f7" />
+            <path d="M10 6.5h4M6.5 10v4M17.5 10v4M10 17.5h4" stroke="#64748b" stroke-width="1.5" />
+          </svg>
+          <h1 id="title"></h1>
+        </div>
+        <p id="subtitle"></p>
+      </div>
+      <div id="container"></div>
+      <div id="footer">SCX Code Atlas &bull; Deterministic AST Architecture Snapshot</div>
+    </div>
+    <script>
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "base",
+        securityLevel: "loose",
+        themeVariables: {
+          fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+          fontSize: "13.5px",
+          background: "#f8fafc",
+          primaryColor: "#e0f2fe",
+          primaryBorderColor: "#3b82f6",
+          primaryTextColor: "#0f172a",
+          secondaryColor: "#f3e8ff",
+          secondaryBorderColor: "#a855f7",
+          secondaryTextColor: "#1e1b4b",
+          tertiaryColor: "#fef3c7",
+          tertiaryBorderColor: "#f59e0b",
+          tertiaryTextColor: "#451a03",
+          lineColor: "#64748b",
+          textColor: "#0f172a",
+          clusterBkg: "#f1f5f9",
+          clusterBorder: "#94a3b8",
+          edgeLabelBackground: "#ffffff",
+          xyChart: {
+            backgroundColor: "#ffffff",
+            titleColor: "#0f172a",
+            xAxisLabelColor: "#334155",
+            yAxisLabelColor: "#334155",
+            xAxisTitleColor: "#0f172a",
+            yAxisTitleColor: "#0f172a",
+            xAxisLineColor: "#cbd5e1",
+            yAxisLineColor: "#cbd5e1",
+            plotColorPalette: "#3b82f6, #10b981, #f59e0b, #a855f7",
+          },
+        },
+        flowchart: {
+          htmlLabels: true,
+          curve: "stepAfter",
+          nodeSpacing: 44,
+          rankSpacing: 56,
+          padding: 14,
+        },
+        class: {
+          hideEmptyMembersBox: false,
+        },
+        maxTextSize: 200000,
+      });
+
+      function waitFrame() {
+        return new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        );
+      }
+
+      window.renderDiagram = async function renderDiagram(id, source, title = "", subtitle = "") {
+        const headerEl = document.getElementById("header");
+        const titleEl = document.getElementById("title");
+        const subtitleEl = document.getElementById("subtitle");
+        const container = document.getElementById("container");
+        const frame = document.getElementById("frame");
+
+        if (title) {
+          headerEl.classList.remove("hidden");
+          titleEl.textContent = title;
+          subtitleEl.textContent = subtitle || "";
+          subtitleEl.style.display = subtitle ? "block" : "none";
+        } else {
+          headerEl.classList.add("hidden");
+        }
+
+        container.innerHTML = "";
+        const safeRenderId = "m_" + String(id).replace(/[^A-Za-z0-9_]/g, "_");
+        const { svg } = await mermaid.render(safeRenderId, source);
+        container.innerHTML = svg;
+        await waitFrame();
+
+        const svgEl = container.querySelector("svg");
+        if (!svgEl) {
+          throw new Error("Mermaid did not produce an <svg> element");
+        }
+
+        let svgWidth = 0;
+        let svgHeight = 0;
+        const vb = svgEl.getAttribute("viewBox");
+        if (vb) {
+          const parts = vb.trim().split(/[\s,]+/).map(Number);
+          if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+            svgWidth = Math.ceil(parts[2]);
+            svgHeight = Math.ceil(parts[3]);
+          }
+        }
+        if (svgWidth <= 0 || svgHeight <= 0) {
+          const bbox = svgEl.getBBox();
+          svgWidth = Math.max(1, Math.ceil(bbox.width + Math.abs(bbox.x)));
+          svgHeight = Math.max(1, Math.ceil(bbox.height + Math.abs(bbox.y)));
+        }
+
+        svgEl.style.maxWidth = "none";
+        svgEl.style.width = svgWidth + "px";
+        svgEl.style.height = svgHeight + "px";
+        svgEl.setAttribute("width", String(svgWidth));
+        svgEl.setAttribute("height", String(svgHeight));
+        await waitFrame();
+
+        const frameRect = frame.getBoundingClientRect();
+        const frameWidth = Math.max(1, Math.ceil(frameRect.width));
+        const frameHeight = Math.max(1, Math.ceil(frameRect.height));
+
+        const serializer = new XMLSerializer();
+        const finalSvg = serializer.serializeToString(svgEl);
+        return { svg: finalSvg, width: frameWidth, height: frameHeight };
+      };
+    </script>
+  </body>
+</html>

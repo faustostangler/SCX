@@ -1,0 +1,8 @@
+{
+  "name": "scx-code-atlas-renderer",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "mermaid": "^11.4.1"
+  }
+}
